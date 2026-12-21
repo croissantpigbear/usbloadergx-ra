@@ -37,6 +37,9 @@ void Wiibora_ReserveMemory(void);
    returns 1 when one answered within timeout_ms, else 0. */
 int Wiibora_FindPC(char *ip, char *name, int timeout_ms);
 
+/* Why the last Wiibora_FindPC found nothing, for the user. */
+extern char Wiibora_FindReport[96];
+
 /* Called by the network thread once the network is up: when "find it
    at start-up" is on, looks for the PC again and remembers a new
    address (its address may change with DHCP). */

@@ -116,7 +116,11 @@ int WiiboraSM::GetMenuInternal()
 			WindowPrompt(tr( "Found it" ), msg, tr( "OK" ));
 		}
 		else
-			WindowPrompt(tr( "Not found" ), tr( "Start xerabora on the PC (same network as the Wii) and try again, or type its address." ), tr( "OK" ));
+		{
+			char msg[200];
+			snprintf(msg, sizeof(msg), "%s\n\n(%s)", tr( "Start xerabora on the PC (same network as the Wii) and try again, or type its address." ), Wiibora_FindReport);
+			WindowPrompt(tr( "Not found" ), msg, tr( "OK" ));
+		}
 	}
 
 	//! Find it at start-up
