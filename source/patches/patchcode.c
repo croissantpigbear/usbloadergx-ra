@@ -631,6 +631,57 @@ int ocarina_load_code(const char *CheatFilepath, u8 *gameid)
 	return code_size;
 }
 
+//---------------------------------------------------------------------------------
+// Wiibora: adds code lines (no header, no end line) to the codes loaded
+// for the game. When both do not fit in the code list the game's own
+// cheats are left out. An old Wiibora .gct from the SD card (its stub,
+// with "WBCF" in it) is replaced, not added to.
+// Returns 1 with the game's cheats kept, 2 without them, 0 when the
+// lines alone do not fit.
+int ocarina_add_code(const u8 *lines, u32 size)
+//---------------------------------------------------------------------------------
+{
+	u32 room = (u32)codelistend - (u32)codelist, body = 0, i;
+	int kept = 0;
+	u8 *buf;
+
+	if (8 + size + 8 > room)
+		return 0;
+	if (code_buf && code_size >= 16)
+	{
+		for (i = 0; i + 4 <= code_size; i += 4)
+			if (memcmp(code_buf + i, "WBCF", 4) == 0)
+				break;
+		if (i + 4 > code_size)
+		{
+			// the game's codes up to their end line
+			for (body = 8; body + 8 <= code_size; body += 8)
+				if (code_buf[body] == 0xF0 && *(u32 *)(code_buf + body + 4) == 0)
+					break;
+			body -= 8;
+			kept = 8 + body + size + 8 <= room;
+		}
+		else
+			gprintf("Ocarina: the .gct is an old Wiibora stub; the built-in one goes in its place\n");
+	}
+	buf = (u8 *)MEM2_alloc(8 + (kept ? body : 0) + size + 8);
+	if (!buf)
+		return 0;
+	memcpy(buf, "\x00\xD0\xC0\xDE\x00\xD0\xC0\xDE", 8);
+	if (kept)
+		memcpy(buf + 8, code_buf + 8, body);
+	else
+		body = 0;
+	memcpy(buf + 8 + body, lines, size);
+	memcpy(buf + 8 + body + size, "\xF0\x00\x00\x00\x00\x00\x00\x00", 8);
+	if (code_buf)
+		MEM2_free(code_buf);
+	code_buf = buf;
+	code_size = 8 + body + size + 8;
+	gprintf("Ocarina: Wiibora added, %u bytes of codes%s\n", code_size, kept ? " with the game's cheats" : "");
+	return kept ? 1 : 2;
+}
+
 void langpatcher(void *addr, u32 len, u8 languageChoice)
 {
 	u8 ocarinaLangPatchByte = 1;

@@ -193,6 +193,7 @@ bool CGameSettings::Save()
 		fprintf(f, "ScreenMode:%d; ", GameList[i].ScreenMode);
 		fprintf(f, "language:%d; ", GameList[i].language);
 		fprintf(f, "ocarina:%d; ", GameList[i].ocarina);
+		fprintf(f, "wiibora:%d; ", GameList[i].wiibora);
 		fprintf(f, "vipatch:%d; ", GameList[i].vipatch);
 		fprintf(f, "ios:%d; ", GameList[i].ios);
 		fprintf(f, "autoios:%d; ", GameList[i].autoios);
@@ -300,6 +301,11 @@ bool CGameSettings::SetSetting(GameCFG & game, const char *name, const char *val
 	else if(strcmp(name, "language") == 0)
 	{
 		game.language = atoi(value);
+		return true;
+	}
+	else if(strcmp(name, "wiibora") == 0)
+	{
+		game.wiibora = atoi(value);
 		return true;
 	}
 	else if(strcmp(name, "ocarina") == 0)
@@ -718,6 +724,7 @@ void CGameSettings::SetDefault(GameCFG &game)
 	game.ScreenMode = INHERIT;
 	game.language = INHERIT;
 	game.ocarina = INHERIT;
+	game.wiibora = INHERIT;
 	game.vipatch = INHERIT;
 	game.ios = INHERIT;
 	game.autoios = INHERIT;

@@ -13,6 +13,7 @@
 #include <ogc/mutex.h>
 
 #include "networkops.h"
+#include "wiibora/wiibora.h"
 #include "https.h"
 #include "update.h"
 #include "gecko.h"
@@ -321,6 +322,7 @@ static void *networkinitcallback(void *arg)
 			NET_LOCK();
 			networkHalt = true;
 			NET_UNLOCK();
+			Wiibora_NetworkUp();
 		}
 
 		NET_LOCK();

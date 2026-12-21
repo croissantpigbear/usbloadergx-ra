@@ -242,6 +242,7 @@ void GameLoadSM::SetOptionNames()
 	Options->SetName(Idx++, "%s", tr( "Game Language" ));
 	Options->SetName(Idx++, "%s", tr( "Patch Country Strings" ));
 	Options->SetName(Idx++, "%s", tr( "Ocarina" ));
+	Options->SetName(Idx++, "%s", tr( "RetroAchievements" ));
 	Options->SetName(Idx++, "%s", tr( "Private Server" ));
 	if (GameConfig.PrivateServer == PRIVSERV_CUSTOM)
 	{
@@ -364,6 +365,12 @@ void GameLoadSM::SetOptionValues()
 		Options->SetValue(Idx++, tr("Use global"));
 	else
 		Options->SetValue(Idx++, "%s", tr(OnOffAskText[GameConfig.ocarina]));
+
+	//! Settings: RetroAchievements (Wiibora)
+	if (GameConfig.wiibora == INHERIT)
+		Options->SetValue(Idx++, tr("Use global"));
+	else
+		Options->SetValue(Idx++, "%s", tr(OnOffText[GameConfig.wiibora]));
 
 	//! Settings: Private Server
 	if (GameConfig.PrivateServer == INHERIT)
@@ -594,6 +601,12 @@ int GameLoadSM::GetMenuInternal()
 	else if (ret == ++Idx)
 	{
 		if (++GameConfig.ocarina >= OCARINA_MAX) GameConfig.ocarina = INHERIT;
+	}
+
+	//! Settings: RetroAchievements (Wiibora)
+	else if (ret == ++Idx)
+	{
+		if (++GameConfig.wiibora >= MAX_ON_OFF) GameConfig.wiibora = INHERIT;
 	}
 
 	//! Settings: Private Server

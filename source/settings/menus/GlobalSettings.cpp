@@ -35,6 +35,7 @@
 #include "HardDriveSM.hpp"
 #include "BannerSettingsMenu.hpp"
 #include "UpdateSM.hpp"
+#include "WiiboraSM.hpp"
 #include "SoundOperations/MusicPlayer.h"
 
 GlobalSettings::GlobalSettings()
@@ -74,6 +75,7 @@ void GlobalSettings::SetupMainButtons()
 
 	SetMainButton(pos++, tr( "GUI Settings" ), MainButtonImgData, MainButtonImgOverData);
 	SetMainButton(pos++, tr( "Loader Settings" ), MainButtonImgData, MainButtonImgOverData);
+	SetMainButton(pos++, tr( "RetroAchievements" ), MainButtonImgData, MainButtonImgOverData);
 	SetMainButton(pos++, tr( "Hard Drive Settings" ), MainButtonImgData, MainButtonImgOverData);
 	SetMainButton(pos++, tr( "Miscellaneous Settings" ), MainButtonImgData, MainButtonImgOverData);
 	SetMainButton(pos++, tr( "Banner Settings" ), MainButtonImgData, MainButtonImgOverData);
@@ -119,6 +121,20 @@ void GlobalSettings::CreateSettingsMenu(int menuNr)
 		HideMenu();
 		ResumeGui();
 		CurrentMenu = new LoaderSettings();
+		Append(CurrentMenu);
+	}
+	//! RetroAchievements (Wiibora)
+	else if(menuNr == Idx++)
+	{
+		if(!Settings.godmode && (Settings.ParentalBlocks & BLOCK_LOADER_SETTINGS))
+		{
+			WindowPrompt(tr( "Permission denied." ), tr( "Console must be unlocked for this option." ), tr( "OK" ));
+			return;
+		}
+
+		HideMenu();
+		ResumeGui();
+		CurrentMenu = new WiiboraSM();
 		Append(CurrentMenu);
 	}
 	//! Hard Drive Settings

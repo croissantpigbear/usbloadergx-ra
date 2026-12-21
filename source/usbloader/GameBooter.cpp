@@ -63,6 +63,7 @@
 #include "xml/GameTDB.hpp"
 #include "wad/nandtitle.h"
 #include "settings/GameTitles.h"
+#include "wiibora/wiibora.h"
 #include "SystemMenu/SystemMenuResources.h"
 
 /* GCC 11 false positives */
@@ -316,6 +317,7 @@ int GameBooter::BootGame(struct discHdr *gameHdr, const s8 useOcarina)
 	u8 reloadblock = game_cfg->iosreloadblock == INHERIT ? Settings.BlockIOSReload : game_cfg->iosreloadblock;
 	u8 Hooktype = game_cfg->Hooktype == INHERIT ? Settings.Hooktype : game_cfg->Hooktype;
 	u8 WiirdDebugger = game_cfg->WiirdDebugger == INHERIT ? Settings.WiirdDebugger : game_cfg->WiirdDebugger;
+	u8 wiiboraChoice = game_cfg->wiibora == INHERIT ? Settings.Wiibora : game_cfg->wiibora;
 	u8 disableMotor = game_cfg->wpadMotor == INHERIT ? Settings.wpadMotor : game_cfg->wpadMotor;
 	u8 disableSpeaker = game_cfg->wpadSpeaker == INHERIT ? Settings.wpadSpeaker : game_cfg->wpadSpeaker;
 	u8 ScreenMode = game_cfg->ScreenMode == INHERIT ? Settings.ScreenMode : game_cfg->ScreenMode;
@@ -606,6 +608,23 @@ int GameBooter::BootGame(struct discHdr *gameHdr, const s8 useOcarina)
 			Hooktype = 1;
 	}
 
+	//! Wiibora: the stub in the code list, with the PC's address in it.
+	//! The Gecko debugger takes code list room the stub needs.
+	bool wiibora = false;
+	if (wiiboraChoice && gameHeader.tid == 0 && !WiirdDebugger && Wiibora_ValidIP(Settings.WiiboraPC))
+	{
+		static u8 stub[4096];
+		u32 n = Wiibora_StubCode(Settings.WiiboraPC, stub, sizeof(stub));
+		int r = n ? ocarina_add_code(stub, n) : 0;
+
+		wiibora = r > 0;
+		if (wiibora && Hooktype == OFF)
+			Hooktype = 1;
+		gprintf("Wiibora: %s (PC %s)\n", r == 1 ? "on, with the game's cheats" : r == 2 ? "on, the game's cheats left out" : "could not be added", Settings.WiiboraPC);
+	}
+	else if (wiiboraChoice && gameHeader.tid == 0)
+		gprintf("Wiibora: off for this boot (%s)\n", WiirdDebugger ? "the Gecko debugger is on" : "no PC address set");
+
 	//! Load gameconfig.txt even if ocarina disabled
 	if (Hooktype)
 		LoadGameConfig(Settings.Cheatcodespath);
@@ -734,6 +753,10 @@ int GameBooter::BootGame(struct discHdr *gameHdr, const s8 useOcarina)
 
 	//! Load Code handler if needed
 	load_handler(Hooktype, WiirdDebugger, Settings.WiirdDebuggerPause);
+
+	//! Wiibora: keep the agent's 64 KB at the top of MEM2 from the game
+	if (wiibora)
+		Wiibora_ReserveMemory();
 
 	//! Apply the 480p fix (enabled by default).
 	//! This needs to be done after the call to gamepatches(), after loading any code handler.

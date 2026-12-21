@@ -247,6 +247,10 @@ void CSettings::SetDefault()
 	GCInstallCompressed = OFF;
 	GCInstallAligned = OFF;
 	PrivateServer = OFF;
+	Wiibora = ON;
+	WiiboraFind = ON;
+	WiiboraPC[0] = 0;
+	WiiboraPCName[0] = 0;
 	ProxyUseSystem = ON;
 	ProxyPort = 0;
 }
@@ -533,6 +537,10 @@ bool CSettings::Save()
 	fprintf(file, "GCInstallAligned = %d\n", GCInstallAligned);
 	fprintf(file, "PrivateServer = %d\n", PrivateServer);
 	fprintf(file, "CustomAddress = %s\n", CustomAddress);
+	fprintf(file, "Wiibora = %d\n", Wiibora);
+	fprintf(file, "WiiboraFind = %d\n", WiiboraFind);
+	fprintf(file, "WiiboraPC = %s\n", WiiboraPC);
+	fprintf(file, "WiiboraPCName = %s\n", WiiboraPCName);
 	fprintf(file, "URL_Banners = %s\n", URL_Banners);
 	fprintf(file, "URL_Covers2D = %s\n", URL_Covers2D);
 	fprintf(file, "URL_Covers3D = %s\n", URL_Covers3D);
@@ -1492,6 +1500,26 @@ bool CSettings::SetSetting(char *name, char *value)
 	else if(strcmp(name, "PrivateServer") == 0)
 	{
 		PrivateServer = atoi(value);
+		return true;
+	}
+	else if (strcmp(name, "Wiibora") == 0)
+	{
+		Wiibora = atoi(value);
+		return true;
+	}
+	else if (strcmp(name, "WiiboraFind") == 0)
+	{
+		WiiboraFind = atoi(value);
+		return true;
+	}
+	else if (strcmp(name, "WiiboraPC") == 0)
+	{
+		strlcpy(WiiboraPC, value, sizeof(WiiboraPC));
+		return true;
+	}
+	else if (strcmp(name, "WiiboraPCName") == 0)
+	{
+		strlcpy(WiiboraPCName, value, sizeof(WiiboraPCName));
 		return true;
 	}
 	else if (strcmp(name, "EnabledCategories") == 0)
