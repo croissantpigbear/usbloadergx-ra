@@ -16,6 +16,7 @@ include $(DEVKITPPC)/wii_rules
 #---------------------------------------------------------------------------------
 TARGET		:=	boot
 BUILD		:=	build
+# [RA] source/wiira, the last one, is ours
 SOURCES		:=	source \
 				source/GUI \
 				source/Controls \

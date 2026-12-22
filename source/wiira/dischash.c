@@ -1,4 +1,6 @@
 /****************************************************************************
+ * [RA] New file.
+ *
  * RetroAchievements' hash of a Wii disc: see dischash.h.
  *
  * rcheevos reads each partition's 32 MB from the partition's data offset

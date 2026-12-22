@@ -6,7 +6,7 @@
  * GUI class definitions
  ***************************************************************************/
 
-#include "wiira/ratitles.h"
+#include "wiira/ratitles.h"   // [RA]
 #include "gui.h"
 #include "wpad.h"
 #include "menu.h"
@@ -45,8 +45,10 @@ static GuiImageData *GameCarouselLoadCoverImage(void * Arg)
 {
 	return LoadCoverImage((struct discHdr *) Arg, true, false);
 }
-#define NAME_WIDTH 420       // of the screen's 640, for the title and the count together
-#define NAME_GAP 14
+
+//! [RA] The title and, beside it, the achievement count: SetGameName()
+#define NAME_WIDTH 420       // of the screen's 640, for both together
+#define NAME_GAP 14          // between them
 
 /**
  * Constructor for the GuiGameCarousel class.
@@ -110,6 +112,7 @@ GuiGameCarousel::GuiGameCarousel(int w, int h, const char *themePath, int offset
 	gamename->SetPosition(0, 330);
 	gamename->SetMaxWidth(NAME_WIDTH, DOTTED);
 
+	//! [RA] the achievement count, in its own color
 	racount = new GuiText((char *) NULL, 18, thColor("r=214 g=150 b=20 a=255 - carousel RetroAchievements count text color"));
 	racount->SetParent(this);
 	racount->SetAlignment(ALIGN_CENTER, ALIGN_TOP);
@@ -140,7 +143,7 @@ GuiGameCarousel::~GuiGameCarousel()
 	delete trigPlus;
 	delete trigMinus;
 	delete gamename;
-	delete racount;
+	delete racount;   // [RA]
 
 	GuiImageAsync::ClearQueue();
 
@@ -282,7 +285,7 @@ void GuiGameCarousel::Draw()
 		game[i]->Draw();
 
 	gamename->Draw();
-	racount->Draw();
+	racount->Draw();   // [RA]
 
 	if (gameList.size() > 6)
 	{
@@ -335,6 +338,7 @@ void GuiGameCarousel::Update(GuiTrigger * t)
 		if (selectedItem >= 0)
 		{
 			game[selectedItem]->SetEffect(EFFECT_SCALE, 1, 130);
+			//! [RA] was gamename->SetText(): title and count
 			SetGameName(gameList[gameIndex[selectedItem]]);
 		}
 		else SetGameName(NULL);
@@ -469,7 +473,7 @@ void GuiGameCarousel::Update(GuiTrigger * t)
 }
 
 /**
- * The title and, beside it, how many achievements the player has: a title
+ * [RA] The title and, beside it, how many achievements the player has: a title
  * too long is cut, the count is not.
  */
 void GuiGameCarousel::SetGameName(const struct discHdr *header)

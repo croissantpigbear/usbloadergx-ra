@@ -15,7 +15,8 @@ void *MEM1_memalign(unsigned int a, unsigned int s);
 void *MEM1_realloc(void *p, unsigned int s);
 void MEM1_free(void *p);
 
-// Call after the framebuffers are allocated and before anything large is
+// [RA] Keeps malloc() off the memory a game's apploader is loaded to. Call
+// after the framebuffers are allocated and before anything large is
 void MEM1_skipApploader(void);
 
 void MEM2_init(unsigned int mem2Size);

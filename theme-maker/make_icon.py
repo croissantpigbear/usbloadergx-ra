@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HBC/icon.png for USB Loader GX RA: the original icon (from git) with a
+"""[RA] New file. HBC/icon.png for USB Loader GX RA: the original icon (from git) with a
 trophy where the drive was, in the same sticker outline.
 
   make_icon.py ORIGINAL OUT"""

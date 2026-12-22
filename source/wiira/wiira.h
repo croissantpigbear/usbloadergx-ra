@@ -1,4 +1,6 @@
 /****************************************************************************
+ * [RA] New file.
+ *
  * wiira: RetroAchievements for Wii games, through a PC on the network
  * running xeRAbora (https://github.com/croissantpigbear/xerabora).
  *
@@ -7,6 +9,10 @@
  * 64 KB the agent lives in (the top of the game's MEM2 arena) is kept
  * from the game. Without this fork both were done with a .gct per game
  * and a gameconfig.txt poke on the SD card.
+ *
+ * "wiira" is this project's first name and stays in the code (wiira/,
+ * Wiira_...). RA_... is what the game list uses (ratitles.h). What the user
+ * sees says RetroAchievements and xeRAbora.
  ***************************************************************************/
 #ifndef WIIRA_H_
 #define WIIRA_H_

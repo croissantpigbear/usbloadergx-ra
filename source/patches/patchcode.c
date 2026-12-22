@@ -632,8 +632,8 @@ int ocarina_load_code(const char *CheatFilepath, u8 *gameid)
 }
 
 //---------------------------------------------------------------------------------
-// wiira: adds code lines (no header, no end line) to the codes loaded
-// for the game. When both do not fit in the code list the game's own
+// [RA] Adds code lines (no header, no end line) to the codes loaded
+// for the game: the achievement stub. When both do not fit in the code list the game's own
 // cheats are left out. An old .gct from the SD card with the
 // stub ("WBCF") in it is replaced, not added to.
 // Returns 1 with the game's cheats kept, 2 without them, 0 when the

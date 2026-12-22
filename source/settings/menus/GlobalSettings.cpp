@@ -35,7 +35,7 @@
 #include "HardDriveSM.hpp"
 #include "BannerSettingsMenu.hpp"
 #include "UpdateSM.hpp"
-#include "RetroAchievementsSM.hpp"
+#include "RetroAchievementsSM.hpp"   // [RA]
 #include "SoundOperations/MusicPlayer.h"
 
 GlobalSettings::GlobalSettings()
@@ -75,7 +75,7 @@ void GlobalSettings::SetupMainButtons()
 
 	SetMainButton(pos++, tr( "GUI Settings" ), MainButtonImgData, MainButtonImgOverData);
 	SetMainButton(pos++, tr( "Loader Settings" ), MainButtonImgData, MainButtonImgOverData);
-	SetMainButton(pos++, tr( "RetroAchievements" ), MainButtonImgData, MainButtonImgOverData);
+	SetMainButton(pos++, tr( "RetroAchievements" ), MainButtonImgData, MainButtonImgOverData);   // [RA]
 	SetMainButton(pos++, tr( "Hard Drive Settings" ), MainButtonImgData, MainButtonImgOverData);
 	SetMainButton(pos++, tr( "Miscellaneous Settings" ), MainButtonImgData, MainButtonImgOverData);
 	SetMainButton(pos++, tr( "Banner Settings" ), MainButtonImgData, MainButtonImgOverData);
@@ -123,7 +123,7 @@ void GlobalSettings::CreateSettingsMenu(int menuNr)
 		CurrentMenu = new LoaderSettings();
 		Append(CurrentMenu);
 	}
-	//! RetroAchievements (wiira)
+	//! [RA] RetroAchievements
 	else if(menuNr == Idx++)
 	{
 		if(!Settings.godmode && (Settings.ParentalBlocks & BLOCK_LOADER_SETTINGS))

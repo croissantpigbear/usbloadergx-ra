@@ -22,7 +22,7 @@
  * distribution.
  ***************************************************************************/
 #include "gui_checkbox.hpp"
-#include "themes/gettheme.h"
+#include "themes/gettheme.h"   // [RA] thColor()
 
 #define WHITEBOX_RED_SIZE   4
 
@@ -35,6 +35,7 @@ GuiCheckbox::GuiCheckbox(int s)
 	Plus.SetParent(this);
 	Blackbox.SetParent(this);
 	Whitebox.SetParent(this);
+	//! [RA] a theme can set the color: always black cannot be seen in a dark one
 	Checksign.SetColor(thColor("r=0 g=0 b=0 a=255 - checkbox browser text color"));
 	Cross.SetColor(thColor("r=0 g=0 b=0 a=255 - checkbox browser text color"));
 	Plus.SetColor(thColor("r=0 g=0 b=0 a=255 - checkbox browser text color"));
@@ -53,6 +54,7 @@ GuiCheckbox::GuiCheckbox(int w, int h, int s)
 	Plus.SetParent(this);
 	Blackbox.SetParent(this);
 	Whitebox.SetParent(this);
+	//! [RA] a theme can set the color: always black cannot be seen in a dark one
 	Checksign.SetColor(thColor("r=0 g=0 b=0 a=255 - checkbox browser text color"));
 	Cross.SetColor(thColor("r=0 g=0 b=0 a=255 - checkbox browser text color"));
 	Plus.SetColor(thColor("r=0 g=0 b=0 a=255 - checkbox browser text color"));

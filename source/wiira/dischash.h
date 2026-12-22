@@ -1,4 +1,6 @@
 /****************************************************************************
+ * [RA] New file.
+ *
  * RetroAchievements' hash of a Wii disc, as rcheevos works it out
  * (rc_hash_wii_disc): the disc's header, its region, each partition's title
  * metadata but the update one's, and the first 32 MB that hold data.

@@ -36,6 +36,7 @@ class GuiGameCarousel : public GuiGameBrowser
 		std::vector<GuiImageAsync *> coverImg;
 
 		GuiText * gamename;
+		//! [RA] the achievement count beside the title
 		GuiText * racount;
 		void SetGameName(const struct discHdr *header);
 

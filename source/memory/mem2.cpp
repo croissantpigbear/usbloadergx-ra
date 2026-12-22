@@ -6,14 +6,19 @@
 #include <string.h>
 #include <ogc/system.h>
 
-//! A game's apploader is loaded at 0x81200000 while the loader still runs
+//! [RA] The MEM1 that malloc() gives out is 0x81300000-0x81700000.
+//!
+//! A game's own apploader is loaded at 0x81200000 while the loader still runs
 //! (usbloader/apploader.c), and reads the game's tables to just after itself.
-//! What malloc() had put there was overwritten by it, and then written into
-//! it: some games crashed on starting, depending on how big the loader and its
-//! lists were. So malloc()'s MEM1 starts past it, from the graphics FIFO on:
-//! only the loader itself and the two framebuffers are below. (Stopping short of it leaves
-//! too little: small blocks then go to MEM2, whose allocator walks one list of
-//! them all, and start-up takes noticeably longer.)
+//! Before, malloc() used that memory too. The apploader overwrote what was
+//! there, the loader then wrote into the apploader, and some games crashed on
+//! starting, depending on how big the loader and its lists were. Only the
+//! loader itself and the two framebuffers are below now; the graphics FIFO and
+//! everything after it are past the apploader.
+//!
+//! Stopping below 0x81200000 instead leaves too little: small blocks then go
+//! to MEM2, whose allocator walks one list of them all, and start-up takes
+//! noticeably longer.
 #define MEM1_START	0x81300000
 #define MEM1_END	0x81700000
 #define MAX_MEM1_ARENA_LO	((void *) (MEM1_END-size))
@@ -42,6 +47,7 @@ void MEM2_takeBigOnes(bool b)
 	g_bigGoesToMem2 = b;
 }
 
+//! [RA] see MEM1_START
 void MEM1_skipApploader(void)
 {
 	//! newlib's malloc() takes the gap for memory somebody else asked for

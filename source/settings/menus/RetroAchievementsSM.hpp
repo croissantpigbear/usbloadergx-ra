@@ -1,4 +1,6 @@
 /****************************************************************************
+ * [RA] New file.
+ *
  * RetroAchievements settings: the PC running xeRAbora, and the game list.
  ***************************************************************************/
 #ifndef RETROACHIEVEMENTS_SM_HPP_

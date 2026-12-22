@@ -247,6 +247,7 @@ void CSettings::SetDefault()
 	GCInstallCompressed = OFF;
 	GCInstallAligned = OFF;
 	PrivateServer = OFF;
+	//! [RA] see CSettings.h
 	RetroAchievements = ON;
 	RAFindServer = ON;
 	RATitles = 2; // RATITLES_ALL
@@ -538,6 +539,7 @@ bool CSettings::Save()
 	fprintf(file, "GCInstallAligned = %d\n", GCInstallAligned);
 	fprintf(file, "PrivateServer = %d\n", PrivateServer);
 	fprintf(file, "CustomAddress = %s\n", CustomAddress);
+	//! [RA]
 	fprintf(file, "RetroAchievements = %d\n", RetroAchievements);
 	fprintf(file, "RAFindServer = %d\n", RAFindServer);
 	fprintf(file, "RATitles = %d\n", RATitles);
@@ -1504,7 +1506,7 @@ bool CSettings::SetSetting(char *name, char *value)
 		PrivateServer = atoi(value);
 		return true;
 	}
-	//! The Wiibora... names are from this build's first versions (wiibora1-8)
+	//! [RA] The Wiibora... names are from this build's first versions
 	else if (strcmp(name, "RetroAchievements") == 0 || strcmp(name, "Wiibora") == 0)
 	{
 		RetroAchievements = atoi(value);

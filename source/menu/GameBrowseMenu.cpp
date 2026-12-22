@@ -1,5 +1,5 @@
 #include <unistd.h>
-#include "wiira/ratitles.h"
+#include "wiira/ratitles.h"   // [RA]
 #include "GameBrowseMenu.hpp"
 #include "banner/BannerAsync.h"
 #include "Controls/DeviceHandler.hpp"
@@ -1137,6 +1137,7 @@ int GameBrowseMenu::MainLoop()
 {
 	UpdateClock();
 	CheckDiscSlotUpdate();
+	//! [RA] names and counts have come from xeRAbora: show them
 	if (RA_Poll())
 		ReloadBrowser();
 

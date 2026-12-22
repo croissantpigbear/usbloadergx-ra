@@ -15,7 +15,7 @@ extern "C" {
 	} WIP_Code;
 
 	int load_wip_code(u8 *gameid);
-	bool has_wip_code(const u8 *gameid);
+	bool has_wip_code(const u8 *gameid);   // [RA]
 	void do_wip_code(u8 * dst, u32 len);
 	bool set_wip_list(WIP_Code * list, int size);
 	void wip_reset_counter();

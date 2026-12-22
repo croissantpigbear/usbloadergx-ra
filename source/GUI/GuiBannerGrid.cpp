@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  ****************************************************************************/
-#include "wiira/ratitles.h"
+#include "wiira/ratitles.h"   // [RA]
 #include "GuiBannerGrid.h"
 #include "themes/CTheme.h"
 #include "settings/CSettings.h"
@@ -223,6 +223,7 @@ void GuiBannerGrid::UpdateTooltips(void)
 		{
 			if(gridBtn[i]->GetState() == STATE_DISABLED)
 				gridBtn[i]->SetState(STATE_DEFAULT);
+			//! [RA] the title RetroAchievements has, and the count: ratitles.h
 			gridTT[i]->SetText(RA_Title(gameList[chIdx], 50).c_str());
 			gridBtn[i]->SetToolTip(gridTT[i], 0, 30, ALIGN_CENTER, ALIGN_BOTTOM);
 

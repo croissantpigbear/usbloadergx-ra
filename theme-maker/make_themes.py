@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Our three USB Loader GX themes, made from the loader's own pictures
+"""[RA] New file. Our three USB Loader GX themes, made from the loader's own pictures
 (data/images) by recolouring them, with backgrounds of our own:
 
   Trophy Night  navy and gold, as on the PS2, N64 and Dreamcast

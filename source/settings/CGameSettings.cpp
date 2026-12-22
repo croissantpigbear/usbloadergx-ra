@@ -193,7 +193,7 @@ bool CGameSettings::Save()
 		fprintf(f, "ScreenMode:%d; ", GameList[i].ScreenMode);
 		fprintf(f, "language:%d; ", GameList[i].language);
 		fprintf(f, "ocarina:%d; ", GameList[i].ocarina);
-		fprintf(f, "retroachievements:%d; ", GameList[i].retroachievements);
+		fprintf(f, "retroachievements:%d; ", GameList[i].retroachievements);   // [RA]
 		fprintf(f, "vipatch:%d; ", GameList[i].vipatch);
 		fprintf(f, "ios:%d; ", GameList[i].ios);
 		fprintf(f, "autoios:%d; ", GameList[i].autoios);
@@ -303,6 +303,7 @@ bool CGameSettings::SetSetting(GameCFG & game, const char *name, const char *val
 		game.language = atoi(value);
 		return true;
 	}
+	//! [RA] "wiibora" is what this build's first versions called it
 	else if(strcmp(name, "retroachievements") == 0 || strcmp(name, "wiibora") == 0)
 	{
 		game.retroachievements = atoi(value);
@@ -724,7 +725,7 @@ void CGameSettings::SetDefault(GameCFG &game)
 	game.ScreenMode = INHERIT;
 	game.language = INHERIT;
 	game.ocarina = INHERIT;
-	game.retroachievements = INHERIT;
+	game.retroachievements = INHERIT;   // [RA]
 	game.vipatch = INHERIT;
 	game.ios = INHERIT;
 	game.autoios = INHERIT;

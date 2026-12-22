@@ -84,7 +84,8 @@ extern "C" void free_wip()
 	ProcessedLength = 0;
 }
 
-//! whether load_wip_code() would find a file for the game
+//! [RA] Whether load_wip_code() would find a file for the game: the user is told
+//! that it is left out (Wiira_LeftOut)
 extern "C" bool has_wip_code(const u8 *gameid)
 {
 	static const int lens[] = {6, 4, 3};

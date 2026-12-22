@@ -6,7 +6,7 @@
  * GUI class definitions
  ***************************************************************************/
 
-#include "wiira/ratitles.h"
+#include "wiira/ratitles.h"   // [RA]
 #include "gui.h"
 #include "wpad.h"
 
@@ -66,7 +66,7 @@ GuiGameList::GuiGameList(int w, int h, int offset)
 	game = new GuiButton *[pagesize];
 	gameTxt = new GuiText *[pagesize];
 	gameTxtOver = new GuiText *[pagesize];
-	raTxt = new GuiText *[pagesize];
+	raTxt = new GuiText *[pagesize];   // [RA]
 	gameBg = new GuiImage *[pagesize];
 	newImg = new GuiImage *[pagesize];
 
@@ -82,6 +82,7 @@ GuiGameList::GuiGameList(int w, int h, int offset)
 		gameTxtOver[i]->SetPosition(24, 0);
 		gameTxtOver[i]->SetMaxWidth(maxTextWidth, SCROLL_HORIZONTAL);
 
+		//! [RA] the achievement count, at the right end of the line
 		raTxt[i] = new GuiText((char *) NULL, 18, thColor("r=190 g=125 b=0 a=255 - game browser list RetroAchievements count text color"));
 		raTxt[i]->SetAlignment(ALIGN_RIGHT, ALIGN_MIDDLE);
 
@@ -95,7 +96,7 @@ GuiGameList::GuiGameList(int w, int h, int offset)
 		game[i]->SetParent(this);
 		game[i]->SetLabel(gameTxt[i]);
 		game[i]->SetLabelOver(gameTxtOver[i]);
-		game[i]->SetLabel(raTxt[i], 1);
+		game[i]->SetLabel(raTxt[i], 1);   // [RA]
 		game[i]->SetLabelOver(raTxt[i], 1);
 		game[i]->SetIcon(newImg[i]);
 		game[i]->SetImageOver(gameBg[i]);
@@ -125,7 +126,7 @@ GuiGameList::~GuiGameList()
 	{
 		delete gameTxt[i];
 		delete gameTxtOver[i];
-		delete raTxt[i];
+		delete raTxt[i];   // [RA]
 		delete gameBg[i];
 		delete game[i];
 		delete newImg[i];
@@ -133,7 +134,7 @@ GuiGameList::~GuiGameList()
 	delete[] game;
 	delete[] gameTxt;
 	delete[] gameTxtOver;
-	delete[] raTxt;
+	delete[] raTxt;   // [RA]
 	delete[] gameBg;
 }
 
@@ -229,12 +230,13 @@ void GuiGameList::UpdateListEntries()
 				game[i]->SetVisible(true);
 				game[i]->SetState(STATE_DEFAULT);
 			}
+			//! [RA] the title RetroAchievements has, when it is to be shown
 			gameTxt[i]->SetText(RA_Name(gameList[next]).c_str());
 			gameTxt[i]->SetPosition(24, 0);
 			gameTxtOver[i]->SetText(RA_Name(gameList[next]).c_str());
 			gameTxtOver[i]->SetPosition(24, 0);
 
-			//! On the right: the "new" sign, then the achievements; the
+			//! [RA] On the right: the "new" sign, then the achievements; the
 			//! title has what is left
 			int taken = 0;
 			if (Settings.marknewtitles)

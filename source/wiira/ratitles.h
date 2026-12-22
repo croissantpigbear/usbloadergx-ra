@@ -1,4 +1,6 @@
 /****************************************************************************
+ * [RA] New file.
+ *
  * RetroAchievements in the game list: each Wii game's title there and how
  * many achievements the player has, from xerabora on the PC. Kept in
  * retroachievements.txt beside the loader, so the list has them before

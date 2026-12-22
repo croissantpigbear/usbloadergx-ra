@@ -35,12 +35,13 @@ StartUpProcess::StartUpProcess()
 	//! Load default font for the next text outputs
 	Theme::LoadFont("");
 
-	//! The loading screen of USB Loader GX RA. No theme is loaded yet, so its two
-	//! pictures are always the built in ones (theme-maker/make_startup.py).
+	//! [RA] The loading screen of USB Loader GX RA. No theme is loaded yet, so
+	//! its two pictures are always the built-in ones (theme-maker/make_startup.py).
+	//! The colors and positions of the texts below are for it too.
 	bgImageData = Resources::GetImageData("startup_bg.png");
 	background = new GuiImage(bgImageData);
 
-	//! The trophy and the logo keep their shape on a wide screen
+	//! [RA] The trophy and the logo keep their shape on a wide screen
 	GXImageData = Resources::GetImageData("startup_art.png");
 	GXImage = new GuiImage(GXImageData);
 	GXImage->SetWidescreen(Settings.widescreen);
@@ -60,6 +61,7 @@ StartUpProcess::StartUpProcess()
 	versionTxt->SetPosition(23, screenheight - 20);
 
 // Please don't release unofficial builds w/o tagging them as such
+	//! [RA] this build is tagged, always
 	versionTxt->SetTextf("USB Loader GX RA  %s   based on v4.0 Rev. %s / Unofficial", RA_VER, LOADER_REV);
 
 	if (strncmp(Settings.ConfigPath, "sd", 2) == 0)
@@ -88,7 +90,7 @@ StartUpProcess::StartUpProcess()
 StartUpProcess::~StartUpProcess()
 {
 	delete background;
-	delete bgImageData;
+	delete bgImageData;   // [RA]
 	delete GXImageData;
 	delete GXImage;
 	delete titleTxt;

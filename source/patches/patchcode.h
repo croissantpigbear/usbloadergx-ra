@@ -37,7 +37,7 @@ void vidolpatcher(void *addr, u32 len);
 void patchdebug(void *addr, u32 len);
 int LoadGameConfig(const char *CheatFilepath);
 int ocarina_load_code(const char *CheatFilepath, u8 *gameid);
-int ocarina_add_code(const u8 *lines, u32 size);
+int ocarina_add_code(const u8 *lines, u32 size);   // [RA]
 
 #ifdef __cplusplus
 }

@@ -1,4 +1,6 @@
 /****************************************************************************
+ * [RA] New file.
+ *
  * RetroAchievements in the game list: see ratitles.h.
  *
  * "WBG1" to xerabora: version, batch, count, then per game its ID (8) and

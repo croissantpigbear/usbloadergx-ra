@@ -2,7 +2,8 @@
 
 # Semantic versioning would be better, but for now we'll continue to use the revision
 rev_new=$(cat version.txt)
-# The version of the RetroAchievements build
+# [RA] The version of the RetroAchievements build, for the loading screen and
+# the Homebrew Channel. RA_VER, and the texts of meta.xml below, are ours.
 ra_new=$(cat version-ra.txt)
 ra_old=$(sed -n 4p ./source/version.h 2>/dev/null | cut -d '"' -f 2)
 rev_old=$(sed -n 2p ./source/version.h 2>/dev/null | cut -d '"' -f 2)

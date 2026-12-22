@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The pictures of the loading screen of USB Loader GX RA (StartUpProcess.cpp).
+"""[RA] New file. The pictures of the loading screen of USB Loader GX RA (StartUpProcess.cpp).
 
   make_startup.py        writes data/images/startup_bg.png and startup_art.png
 

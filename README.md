@@ -4,6 +4,13 @@
 <a href="https://github.com/wiidev/usbloadergx/actions" title="Actions"><img src="https://img.shields.io/github/actions/workflow/status/wiidev/usbloadergx/main.yml?branch=enhanced&logo=github"></a>
 </p>
 
+> [!IMPORTANT]
+> **This is USB Loader GX RA, an unofficial fork** that adds RetroAchievements for Wii games,
+> through [xeRAbora with Wii support](https://github.com/croissantpigbear/xerabora) on a computer
+> on the same network. Softcore only. Please do not ask the USB Loader GX team for help with it.
+> [FORK.md](FORK.md) lists every change; [HARDCORE.md](HARDCORE.md) is about hardcore mode.
+> What follows is the original README.
+
 ## Description
 USB Loader GX allows you to play Wii and GameCube games from a USB storage device or an SD card, launch other homebrew apps, create backups, use cheats in games, and a whole lot more.
 

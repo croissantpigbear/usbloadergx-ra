@@ -24,7 +24,7 @@ private:
 
 	bool drawCancel;
 
-	GuiImageData *bgImageData;
+	GuiImageData *bgImageData;   // [RA] the loading screen's background
 	GuiImageData *GXImageData;
 	GuiImage *background;
 	GuiImage *GXImage;

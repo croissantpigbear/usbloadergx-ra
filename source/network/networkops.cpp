@@ -13,8 +13,8 @@
 #include <ogc/mutex.h>
 
 #include "networkops.h"
-#include "wiira/wiira.h"
-#include "wiira/ratitles.h"
+#include "wiira/wiira.h"      // [RA]
+#include "wiira/ratitles.h"   // [RA]
 #include "https.h"
 #include "update.h"
 #include "gecko.h"
@@ -80,7 +80,7 @@ void Initialize_Network(int retries)
  ***************************************************************************/
 void DeinitNetwork(void)
 {
-	RA_Stop();
+	RA_Stop();   // [RA] its thread uses the network
 	NET_LOCK();
 	wolfSSL_Cleanup();
 	net_wc24cleanup();
@@ -324,7 +324,7 @@ static void *networkinitcallback(void *arg)
 			NET_LOCK();
 			networkHalt = true;
 			NET_UNLOCK();
-			Wiira_NetworkUp();
+			Wiira_NetworkUp();   // [RA] looks for the PC, on this thread
 		}
 
 		NET_LOCK();

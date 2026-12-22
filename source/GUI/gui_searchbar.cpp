@@ -1,4 +1,4 @@
-#include "themes/gettheme.h"
+#include "themes/gettheme.h"   // [RA] thColor()
 #include <wctype.h>
 #include "gui.h"
 #include "gui_searchbar.h"
@@ -17,6 +17,7 @@ class cSearchButton
 	public:
 		cSearchButton(wchar_t *Char, GuiImageData *keyImageData, GuiImageData *keyOverImageData, int x, int y,
 				GuiTrigger* trig, GuiSound* sndOver, GuiSound* sndClick) :
+			//! [RA] a theme can set the color, for dark themes
 			wchar(*Char), image(keyImageData), imageOver(keyOverImageData), text((char *) NULL, 20,
 			thColor("r=0 g=0 b=0 a=255 - keyboard key text color")), button(&image, &imageOver, ALIGN_LEFT, ALIGN_TOP, x, y, trig, sndOver, sndClick, 1)
 		{

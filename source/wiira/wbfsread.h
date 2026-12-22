@@ -1,4 +1,6 @@
 /****************************************************************************
+ * [RA] New file.
+ *
  * A disc_read_t (dischash.h) for a game as USB Loader GX opens it: a WBFS
  * file or partition, or an ISO.
  ***************************************************************************/

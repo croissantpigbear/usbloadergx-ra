@@ -1,5 +1,5 @@
 #include <unistd.h>
-#include "wiira/ratitles.h"
+#include "wiira/ratitles.h"   // [RA]
 #include "GameWindow.hpp"
 #include "usbloader/disc.h"
 #include "usbloader/wbfs.h"
@@ -25,7 +25,7 @@
 #include "utils/tools.h"
 #include "cache/cache.hpp"
 #include "SoundOperations/MusicPlayer.h"
-#include "wiira/wiira.h"
+#include "wiira/wiira.h"      // [RA]
 
 #define NONE		0
 #define LEFT		1
@@ -508,7 +508,7 @@ void GameWindow::ChangeGame(int EffectDirection)
 	*/
 	
 	diskImg->SetImage(diskImgData);
-	nameTxt->SetText(RA_Title(header).c_str());
+	nameTxt->SetText(RA_Title(header).c_str());   // [RA] title and count
 	playcntTxt->SetTextf("%s: %i", tr( "Play Count" ), GameStatistics.GetPlayCount(header));
 
 	int favoritevar = GameStatistics.GetFavoriteRank(header->id);
@@ -625,7 +625,7 @@ int GameWindow::MainLoop()
 			// Refresh and set the title for the window
 			wString oldFilter(gameList.GetCurrentFilter());
 			gameList.FilterList(oldFilter.c_str());
-            nameTxt->SetText(RA_Title(header).c_str());
+            nameTxt->SetText(RA_Title(header).c_str());   // [RA] title and count
 			// Remember the games new position
 			for (int i = 0; i < gameList.size(); ++i)
 			{
@@ -770,6 +770,7 @@ void GameWindow::BootGame(struct discHdr *header)
 	if (header->type == TYPE_GAME_EMUNANDCHAN)
 		gameNandEmuMode = game_cfg->NandEmuMode == INHERIT ? Settings.NandEmuChanMode : game_cfg->NandEmuMode;
 
+	//! [RA] not with achievements on: that program is left out
 	if (game_cfg->loadalternatedol == 2 && !Wiira_ForGame(header))
 	{
 		char filepath[200];
@@ -792,7 +793,9 @@ void GameWindow::BootGame(struct discHdr *header)
 			defaultDolPrompt((char *) header->id);
 	}
 
-	//! wiira runs without cheats: nothing to ask
+	//! [RA] With achievements on there are no cheats, so nothing to ask. Say
+	//! what else is left out, then check that it is a disc RetroAchievements
+	//! has a set for. Either can be cancelled, back to this window.
 	if (Wiira_ForGame(header))
 	{
 		char left[256];

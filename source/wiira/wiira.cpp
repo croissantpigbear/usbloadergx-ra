@@ -1,5 +1,12 @@
 /****************************************************************************
- * wiira built into USB Loader GX: see wiira.h.
+ * [RA] New file.
+ *
+ * wiira built into USB Loader GX: see wiira.h. In this order:
+ *
+ *   whether a game runs with achievements, and what is left out then
+ *   the stub, as a code list entry
+ *   the memory for the achievement agent, and the agent in it
+ *   finding the PC on the network
  ***************************************************************************/
 #include <stdio.h>
 #include <string.h>
@@ -22,14 +29,16 @@
 
 #define MEM2_HI      ((volatile u32 *)0x80003128)
 #define ARENA_END    0x935E0000
-#define ARENA_WIIRA 0x935D0000
+#define ARENA_WIIRA  0x935D0000
 #define AGENT_HEAD   (ARENA_WIIRA + 0x0FC0)   /* R_OWN in xerabora's wii/wiira.h */
 #define AGENT_AT     (ARENA_WIIRA + 0x1000)   /* R_AGENT: it is linked for this address */
 #define AGENT_MAX    0x2000
-#define MSG_DONTWAIT_IOS 4    /* IOS's SO_MSG_NONBLOCK */
+#define MSG_DONTWAIT_IOS 4       /* IOS's SO_MSG_NONBLOCK */
 #define STUB_STATE   80          /* the stub's variables, after its code */
-#define M_WBQ1       0x57425131
-#define M_WBR1       0x57425231
+#define M_WBQ1       0x57425131  /* "is xerabora there?": the magic and a version, 1 */
+#define M_WBR1       0x57425231  /* "here": the PC's name at 12 (36 bytes), its address at 48 */
+
+/* ---- Whether a game runs with achievements, and what is left out then ---- */
 
 bool Wiira_ForGame(const struct discHdr *header)
 {
@@ -89,6 +98,8 @@ bool Wiira_ValidIP(const char *ip)
 	return a > 0 && a < 224 && b < 256 && c < 256 && d > 0 && d < 255;
 }
 
+/* ---- The stub, as a code list entry ---- */
+
 u32 Wiira_StubCode(const char *ip, u8 *out, u32 max)
 {
 	unsigned a, b, c, d;
@@ -120,6 +131,8 @@ u32 Wiira_StubCode(const char *ip, u8 *out, u32 max)
 	out[at + 10] = (u8)(WIIRA_PORT >> 8); out[at + 11] = (u8)WIIRA_PORT;
 	return 8 + body;
 }
+
+/* ---- The memory for the achievement agent, and the agent in it ---- */
 
 /* Games that take no notice of the MEM2 arena's end and have their own,
    0x935E0000, in their code. They would use the agent's 64 KB as theirs. */
@@ -204,6 +217,8 @@ void Wiira_ReserveMemory(const u8 *gameid)
 	gprintf("wiira: MEM2 arena ends at %08X\n", ARENA_WIIRA);
 	PlaceAgent();
 }
+
+/* ---- Finding the PC on the network ---- */
 
 static void put32(u8 *p, u32 v)
 {

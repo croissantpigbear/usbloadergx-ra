@@ -63,9 +63,9 @@
 #include "xml/GameTDB.hpp"
 #include "wad/nandtitle.h"
 #include "settings/GameTitles.h"
-#include "wiira/wiira.h"
-#include "video.h"
-#include "wiira/ratitles.h"
+#include "wiira/wiira.h"      // [RA]
+#include "video.h"            // [RA] ShowBlankScreen()
+#include "wiira/ratitles.h"   // [RA]
 #include "SystemMenu/SystemMenuResources.h"
 
 /* GCC 11 false positives */
@@ -280,7 +280,7 @@ int GameBooter::BootGame(struct discHdr *gameHdr, const s8 useOcarina)
 	if (!gameHdr)
 		return -1;
 
-	RA_Stop();
+	RA_Stop();   // [RA] no more asking for names and counts
 	ocarinaAnswer = useOcarina;
 	struct discHdr gameHeader;
 	memcpy(&gameHeader, gameHdr, sizeof(struct discHdr));
@@ -320,8 +320,9 @@ int GameBooter::BootGame(struct discHdr *gameHdr, const s8 useOcarina)
 	u8 reloadblock = game_cfg->iosreloadblock == INHERIT ? Settings.BlockIOSReload : game_cfg->iosreloadblock;
 	u8 Hooktype = game_cfg->Hooktype == INHERIT ? Settings.Hooktype : game_cfg->Hooktype;
 	u8 WiirdDebugger = game_cfg->WiirdDebugger == INHERIT ? Settings.WiirdDebugger : game_cfg->WiirdDebugger;
+	//! [RA] Whether this game runs with achievements. If so, nothing that
+	//! changes how the game plays is used (HARDCORE.md)
 	const bool raChoice = Wiira_ForGame(&gameHeader);
-	//! wiira: nothing that changes how the game plays (HARDCORE.md)
 	if (raChoice)
 	{
 		if (alternatedol == ALT_DOL_FROM_SD_USB)
@@ -569,7 +570,7 @@ int GameBooter::BootGame(struct discHdr *gameHdr, const s8 useOcarina)
 		}
 	}
 	AppCleanUp();
-	ShowBlankScreen();
+	ShowBlankScreen();   // [RA] so that a crash can be read
 
 	gprintf("Settings.partition: %d\n", Settings.partition);
 
@@ -609,11 +610,13 @@ int GameBooter::BootGame(struct discHdr *gameHdr, const s8 useOcarina)
 	if (PrivServChoice == PRIVSERV_CUSTOM)
 		gprintf("Custom address: %s\n", customAddress);
 
-	//! Load wip codes. Never with wiira: they can patch anything in the game
+	//! Load wip codes.
+	//! [RA] Never with achievements on: they can patch anything in the game
 	if (!raChoice)
 		load_wip_code(gameHeader.id);
 
-	//! Load Ocarina codes. Never with wiira: see Wiira_ForGame()
+	//! Load Ocarina codes.
+	//! [RA] Never with achievements on: see Wiira_ForGame()
 	if (ocarinaChoice && !raChoice)
 	{
 		//! Force hooktype if not selected but Ocarina is enabled
@@ -621,7 +624,7 @@ int GameBooter::BootGame(struct discHdr *gameHdr, const s8 useOcarina)
 			Hooktype = 1;
 	}
 
-	//! wiira: the stub in the code list, with the PC's address in it.
+	//! [RA] The achievement stub goes in the code list, with the PC's address in it.
 	//! The Gecko debugger takes code list room the stub needs.
 	bool wiira = false;
 	if (raChoice)
@@ -636,8 +639,9 @@ int GameBooter::BootGame(struct discHdr *gameHdr, const s8 useOcarina)
 		gprintf("wiira: %s (PC %s)\n", wiira ? "on" : "could not be added", Settings.RAServerIP);
 	}
 
-	//! Load gameconfig.txt even if ocarina disabled. Not with wiira: the
-	//! built-in defaults are used, and the file may hold an old setup's pokes
+	//! Load gameconfig.txt even if ocarina disabled.
+	//! [RA] Not with achievements on: the built-in defaults are used, and the
+	//! file may hold an old setup's pokes
 	if (Hooktype && !raChoice)
 		LoadGameConfig(Settings.Cheatcodespath);
 
@@ -766,7 +770,7 @@ int GameBooter::BootGame(struct discHdr *gameHdr, const s8 useOcarina)
 	//! Load Code handler if needed
 	load_handler(Hooktype, WiirdDebugger, Settings.WiirdDebuggerPause);
 
-	//! wiira: keep the agent's 64 KB at the top of MEM2 from the game
+	//! [RA] Keep the agent's 64 KB at the top of MEM2 from the game
 	if (wiira)
 		Wiira_ReserveMemory(gameHeader.id);
 

@@ -253,11 +253,12 @@ class CSettings
 		short GCInstallCompressed;
 		short GCInstallAligned;
 		short PrivateServer;
-		short RetroAchievements;
-		short RAFindServer;
-		short RATitles;
-		char RAServerIP[16];
-		char RAServerName[36];
+		//! [RA] Settings, RetroAchievements
+		short RetroAchievements;    // on for every game that does not say otherwise
+		short RAFindServer;         // look for the PC again at every start
+		short RATitles;             // what the game list shows: RATITLES_... in wiira/ratitles.h
+		char RAServerIP[16];        // the PC running xeRAbora
+		char RAServerName[36];      // its name, to show
 
 		// These variables are not saved to the settings file
 		bool FirstTimeRun;

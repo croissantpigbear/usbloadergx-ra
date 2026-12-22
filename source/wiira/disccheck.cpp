@@ -1,4 +1,6 @@
 /****************************************************************************
+ * [RA] New file.
+ *
  * Which disc is this? The loader works out RetroAchievements' hash of the
  * game it is about to start and asks xerabora about it, so that xerabora
  * tracks the disc that runs, not the one it once saw under the same ID, and
@@ -9,10 +11,7 @@
  * the image holds all that is hashed, the hash (16), the disc's own title (64)
  * and the list's (64). "WBV1" back: version, ID (8), state, RetroAchievements'
  * number of the game, and a text (200): the versions it has a set for.
- * States: 0 it is asking RetroAchievements, wait; 1 the disc is one it knows;
- * 2 the same disc with parts left out; 3 another version of the game; 4 no
- * set for this game; 5 could not be asked; 6 not a copy it knows of a version
- * that it does.
+ * The states are the DISC_... below.
  ***************************************************************************/
 #include <stdio.h>
 #include <string.h>
@@ -42,6 +41,20 @@
 #define ADDR_LEN  8              /* IOS's sockaddr: see wiira.cpp */
 #define NONBLOCK  4              /* IOS's SO_MSG_NONBLOCK */
 
+/* What xerabora says of a disc (WBV1). The user is asked about two of them. */
+enum
+{
+	DISC_NO_ANSWER = -1,         // xerabora did not answer: nothing from it says this
+	DISC_WAIT,                   // it is asking RetroAchievements: wait
+	DISC_KNOWN,                  // the disc is one RetroAchievements knows
+	DISC_TRIMMED,                // the same disc with parts left out
+	DISC_OTHER_VERSION,          // there is a set, for other versions: the user is asked
+	DISC_NO_SET,                 // no set for this game
+	DISC_NOT_ASKED,              // RetroAchievements could not be asked
+	DISC_UNKNOWN_COPY,           // the right version, not a copy it knows: the user is asked
+};
+
+/* A hash worked out before, and whether the image held all that is hashed. */
 struct Known { u8 hash[16]; int whole; };
 static std::map<std::string, Known> Hashes;     // by the image's mark
 static bool Loaded = false;
@@ -123,17 +136,17 @@ static bool HashOf(struct discHdr *header, Known &k)
 	return ok;
 }
 
-/* Asks xerabora; the state, or -1 when it does not answer. */
+/* Asks xerabora. Returns a DISC_... state. */
 static int AskPC(const struct discHdr *header, const Known &k, char *text, int max)
 {
 	static u8 out[180], in[512];
 	struct sockaddr_in me, to;
-	int waited = 0, sent = 0, limit = 1500, state = -1;
+	int waited = 0, sent = 0, limit = 1500, state = DISC_NO_ANSWER;
 	bool said = false;
 	s32 s = net_socket(AF_INET, SOCK_DGRAM, IPPROTO_IP);
 
 	if (s < 0)
-		return -1;
+		return DISC_NO_ANSWER;
 	memset(&me, 0, sizeof(me));
 	me.sin_family = AF_INET;
 	net_bind(s, (struct sockaddr *)&me, sizeof(me));
@@ -163,7 +176,7 @@ static int AskPC(const struct discHdr *header, const Known &k, char *text, int m
 		s32 n = net_recvfrom(s, in, sizeof(in) - 1, NONBLOCK, NULL, NULL);
 		if (n >= 28 && get32(in) == M_WBV1 && memcmp(in + 8, header->id, 6) == 0)
 		{
-			if (get32(in + 16) == 0)
+			if (get32(in + 16) == DISC_WAIT)
 			{
 				limit = 15000;       // it is asking RetroAchievements, and will answer
 				sent = 1000;
@@ -194,7 +207,7 @@ bool Wiira_CheckDisc(struct discHdr *header)
 	Known k;
 	int state;
 
-	/* a disc in the drive cannot be read this far: xerabora goes by its ID */
+	/* Only images: for a disc in the drive xerabora goes by its ID. */
 	if (!Wiira_ForGame(header) || header->type != TYPE_GAME_WII_IMG || !IsNetworkInit())
 		return true;
 	if (!HashOf(header, k))
@@ -205,9 +218,9 @@ bool Wiira_CheckDisc(struct discHdr *header)
 	versions[0] = 0;
 	state = AskPC(header, k, versions, sizeof(versions));
 	gprintf("wiira: the disc is %s, xerabora says %d\n", k.whole ? "whole" : "not whole", state);
-	if (state != 3 && state != 6)
+	if (state != DISC_OTHER_VERSION && state != DISC_UNKNOWN_COPY)
 		return true;
-	snprintf(msg, sizeof(msg), "%s\n\n%s %s", state == 3 ?
+	snprintf(msg, sizeof(msg), "%s\n\n%s %s", state == DISC_OTHER_VERSION ?
 		tr( "RetroAchievements has a set for this game, but not for this version of the disc. Nothing will unlock." ) :
 		tr( "RetroAchievements does not know this copy of the game: it may be modified, or not a good copy. Nothing will unlock." ),
 		tr( "It supports:" ), versions);

@@ -1,4 +1,4 @@
-"""A theme's picture for Retro Shelf: the list and the covers, drawn from the
+"""[RA] New file. A theme's picture for Retro Shelf: the list and the covers, drawn from the
 theme's own files at the loader's own places (layout 2, wide screen)."""
 import os, re
 from PIL import Image, ImageDraw, ImageFont

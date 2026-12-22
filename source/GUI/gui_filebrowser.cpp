@@ -8,7 +8,7 @@
  * GUI class definitions
  ***************************************************************************/
 
-#include "themes/gettheme.h"
+#include "themes/gettheme.h"   // [RA] thColor()
 #include "gui_filebrowser.h"
 #include "prompts/filebrowser.h"
 #include "settings/CSettings.h"
@@ -45,6 +45,7 @@ GuiFileBrowser::GuiFileBrowser(int w, int h)
 
 	for (int i = 0; i < FILEBROWSERSIZE; i++)
 	{
+		//! [RA] a theme can set the color, for dark themes
 		fileListText[i] = new GuiText((char *) NULL, 20, thColor("r=0 g=0 b=0 a=255 - file browser list text color"));
 		fileListText[i]->SetAlignment(ALIGN_LEFT, ALIGN_MIDDLE);
 		fileListText[i]->SetPosition(5, 0);
