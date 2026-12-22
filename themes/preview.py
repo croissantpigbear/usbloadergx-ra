@@ -49,8 +49,11 @@ def preview(name, t, d, src):
             wn, wc = q.textlength(n, F), q.textlength(c, F); x = (853 - wn - wc - 18) / 2
             q.text((x, 296), n, font=F, fill=t["name"], anchor="lm"); q.text((x + wn + 18, 296), c, font=F, fill=t["count"], anchor="lm")
         pages.append(im.convert("RGB"))
-    out = Image.new("RGB", (853, 968), t["line"])
-    out.paste(pages[0], (0, 0)); out.paste(pages[1], (0, 488))
+    # both on one 4:3 picture, the way Retro Shelf's cards show it
+    bg = tuple(int(int(t["bg"][k:k + 2], 16) * (.55 if t["dark"] else .9)) for k in (1, 3, 5))
+    out = Image.new("RGB", (1200, 900), bg); q = ImageDraw.Draw(out)
+    for p, x, y in ((pages[0], 30, 30), (pages[1], 1200 - 853 - 30, 900 - 480 - 30)):
+        q.rectangle((x - 3, y - 3, x + 855, y + 482), t["accent"] if t["dark"] else t["accent_lo"]); out.paste(p, (x, y))
     return out
 
 
