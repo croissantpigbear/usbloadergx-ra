@@ -1,15 +1,52 @@
+# USB Loader GX RA
+
+**An unofficial fork of [USB Loader GX](https://github.com/wiidev/usbloadergx) that adds
+[RetroAchievements](https://retroachievements.org) for Wii games, on a real Wii.**
+
+![The loading screen](docs/loading.png)
+
+| | | |
+|---|---|---|
+| ![Trophy Night](docs/TrophyNight.jpg) | ![Shelf](docs/Shelf.jpg) | ![Gold Rush](docs/GoldRush.jpg) |
+| Trophy Night | Shelf | Gold Rush |
+
+<sub>Drawn from the loader's and the themes' own files. The games in them are made up.</sub>
+
+## What it adds
+
+- Achievements unlock while you play, through
+  [xeRAbora with Wii support](https://github.com/croissantpigbear/xerabora) on a computer on the same network.
+- Your progress in the game list: "RA 12/76" beside each game that has a set.
+- Before a game starts it checks that RetroAchievements knows your version of the disc.
+- Three themes, installed by [Retro Shelf](https://github.com/croissantpigbear/retro-shelf).
+
+**Softcore only.** Cheats and game patches are left out while achievements are on. [HARDCORE.md](HARDCORE.md)
+says what hardcore would still need. Wii games only: GameCube games start as before, without achievements.
+
+## Setting it up
+
+You need a Wii with the Homebrew Channel, and the d2x cIOS that every USB Loader GX needs
+([below](#d2x-cios)). It has not been tried on a Wii U.
+
+1. Put it on the SD card with [Retro Shelf](https://github.com/croissantpigbear/retro-shelf), or copy the
+   `apps` folder from [Releases](https://github.com/croissantpigbear/usbloadergx-ra/releases) onto the card.
+   It takes the place of USB Loader GX and keeps your settings, covers and themes.
+2. Start xeRAbora with Wii support on your computer.
+3. On the Wii: Settings, RetroAchievements, Find my PC now.
+4. Start a game.
+
+Do not ask the USB Loader GX team for help with this fork. [FORK.md](FORK.md) lists every change and how it
+works. The licence is the GPL 3, as USB Loader GX's ([LICENSE](LICENSE)).
+
+---
+
+*What follows is the original README. Its download links are for the ordinary USB Loader GX.*
+
 <p align="center"><a href="https://github.com/wiidev/usbloadergx/" title="USB Loader GX"><img src="data/web/logo.png"></a></p>
 <p align="center">
 <a href="https://github.com/wiidev/usbloadergx/releases" title="Releases"><img src="https://img.shields.io/github/v/release/wiidev/usbloadergx?logo=github"></a>
 <a href="https://github.com/wiidev/usbloadergx/actions" title="Actions"><img src="https://img.shields.io/github/actions/workflow/status/wiidev/usbloadergx/main.yml?branch=enhanced&logo=github"></a>
 </p>
-
-> [!IMPORTANT]
-> **This is USB Loader GX RA, an unofficial fork** that adds RetroAchievements for Wii games,
-> through [xeRAbora with Wii support](https://github.com/croissantpigbear/xerabora) on a computer
-> on the same network. Softcore only. Please do not ask the USB Loader GX team for help with it.
-> [FORK.md](FORK.md) lists every change; [HARDCORE.md](HARDCORE.md) is about hardcore mode.
-> What follows is the original README.
 
 ## Description
 USB Loader GX allows you to play Wii and GameCube games from a USB storage device or an SD card, launch other homebrew apps, create backups, use cheats in games, and a whole lot more.

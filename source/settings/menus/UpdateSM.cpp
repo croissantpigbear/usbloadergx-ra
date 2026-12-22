@@ -68,15 +68,15 @@ int UpdateSM::GetMenuInternal()
 	int Idx = -1;
 
 	//! Settings: Update USB Loader GX
+	//! [RA] Only says where ours comes from. ApplicationDownload() gets the
+	//! ordinary USB Loader GX, which would take this one's place, and the
+	//! achievements with it.
 	if (ret == ++Idx)
 	{
-		if (ApplicationDownload() > 0)
-		{
-			UpdateGameTDB(); // Automatic language selection depends on this, plus better game titles
-			// DownloadAllLanguageFiles();
-			WindowPrompt(tr("Successfully Updated"), tr("Restarting..."), 0, 0, 0, 0, 150);
-			RebootApp();
-		}
+		char msg[256];
+
+		snprintf(msg, sizeof(msg), "%s\n\ngithub.com/croissantpigbear/usbloadergx-ra", tr( "This is USB Loader GX RA. Update it with Retro Shelf, or from its own page:" ));
+		WindowPrompt(tr( "Update USB Loader GX" ), msg, tr( "OK" ));
 	}
 
 	//! Settings: Update Language Files

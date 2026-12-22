@@ -48,6 +48,8 @@ packets are described in its `protocol/WII.md`.
 | `source/GUI/gui_gamelist.*`, `gui_gamecarousel.*`, `gui_gamegrid.cpp`, `GuiBannerGrid.cpp`, `source/menu/GameBrowseMenu.cpp` | RetroAchievements' title and "RA 12/76" in the four game lists |
 | `source/GUI/gui_checkbox.cpp`, `gui_filebrowser.cpp`, `gui_searchbar.cpp` | three texts that were always black can be coloured by a theme |
 | `source/StartUpProcess.cpp`, `.h` | the loading screen |
+| `source/settings/menus/UpdateSM.cpp` | "Update USB Loader GX" says where this build comes from. It used to fetch the ordinary one over it |
+| `source/prompts/PromptWindows.cpp` | the credits' title says that this is an unofficial build |
 | `Makefile`, `makexml.sh`, `.gitignore`, `README.md`, `HBC/icon.png` | the new folder, this build's name, version and icon |
 
 ## New files
@@ -61,9 +63,11 @@ packets are described in its `protocol/WII.md`.
 | `source/settings/menus/RetroAchievementsSM.*` | the RetroAchievements page in Settings |
 | `data/binary/wiira_stub.bin`, `wiira_agent.bin` | the stub and the agent, built in the xeRAbora fork |
 | `data/images/startup_bg.png`, `startup_art.png` | the loading screen |
-| `theme-maker/` | makes those, the icon and our three themes |
+| `theme-maker/` | makes those, the icon, our three themes and the README's pictures |
 | `version-ra.txt` | this build's version |
 | `HARDCORE.md` | hardcore mode: what is enforced and what is missing |
+| `LICENSE` | the GPL's text |
+| `docs/` | the README's pictures |
 
 ## Building
 

@@ -380,7 +380,8 @@ void WindowCredits()
 	txt.push_back(currentTxt);
 	y += 34;
 
-	currentTxt = new GuiText("USB Loader GX", 24, ( GXColor ) {255, 255, 255, 255});
+	//! [RA] tagged as ours; the credits below are the original's
+	currentTxt = new GuiText("USB Loader GX RA (unofficial)", 24, ( GXColor ) {255, 255, 255, 255});
 	currentTxt->SetAlignment(ALIGN_CENTER, ALIGN_TOP);
 	currentTxt->SetPosition(0, y);
 	currentTxt->SetFont(creditsFont, creditsFontSize);
