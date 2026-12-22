@@ -5,6 +5,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <fcntl.h>
+#include <errno.h>
 #include <ogcsys.h>
 #include <network.h>
 
@@ -95,7 +96,9 @@ char Wiibora_FindReport[160];
 struct find
 {
 	s32 sock;
-	int ok, bad, err;
+	int ok, bad, err;            /* asks sent, not sent, and IOS's last error */
+	int heard, rx_err;           /* packets that came in, and the last error reading */
+	bool no_from;                /* read without asking who sent it */
 	char *ip, *name;
 };
 
@@ -139,13 +142,32 @@ static int answered(struct find *f, int wait_ms)
 	{
 		memset(&from, 0, sizeof(from));
 		len = IOS_ADDR_LEN;
-		n = net_recvfrom(f->sock, r, sizeof(r), MSG_DONTWAIT_IOS, (struct sockaddr *)&from, &len);
+		if (f->no_from)
+			n = net_recvfrom(f->sock, r, sizeof(r), MSG_DONTWAIT_IOS, NULL, NULL);
+		else
+			n = net_recvfrom(f->sock, r, sizeof(r), MSG_DONTWAIT_IOS, (struct sockaddr *)&from, &len);
+		if (n < 0 && n != -EAGAIN)
+		{
+			/* the achievement agent never asks who a packet is from, and
+			   its way is known to work: xerabora also says its address */
+			f->rx_err = n;
+			f->no_from = !f->no_from;
+		}
+		if (n > 0)
+			f->heard++;
 		if (n >= 48 && get32(r) == M_WBR1)
 		{
-			strlcpy(f->ip, inet_ntoa(from.sin_addr), 16);
-			r[47] = 0;
-			strlcpy(f->name, (const char *)r + 12, 36);
-			return 1;
+			struct in_addr a = from.sin_addr;
+
+			if ((f->no_from || a.s_addr == 0) && n >= 52)
+				memcpy(&a.s_addr, r + 48, 4);
+			if (a.s_addr != 0)
+			{
+				strlcpy(f->ip, inet_ntoa(a), 16);
+				r[47] = 0;
+				strlcpy(f->name, (const char *)r + 12, 36);
+				return 1;
+			}
 		}
 		if (n > 0)
 			continue;
@@ -165,7 +187,8 @@ static int ask_net(struct find *f, u32 net, u32 mine)
 	{
 		if ((net | h) != mine)
 			ask(f, htonl(net | h));
-		if ((h & 15) == 0 && answered(f, 10))
+		usleep(1500);            /* a small hotspot drops a burst */
+		if ((h & 7) == 0 && answered(f, 0))
 			return 1;
 	}
 	return answered(f, 400);
@@ -233,13 +256,15 @@ int Wiibora_FindPC(char *ip, char *name, bool everywhere)
 		ask(&f, htonl((mine & 0xFFFFFF00) | 255));
 		found = answered(&f, 300);
 	}
-	/* then address by address: around the last one, the Wii's own
-	   network, and the usual home networks */
+	/* then address by address: around the last one, the usual home
+	   networks, and the Wii's own. Its own last when it is not a usual
+	   one: every address there that nobody has leaves IOS waiting for it
+	   with the packet kept. The likeliest are asked twice. */
 	if (saved)
 		nets[count++] = saved & 0xFFFFFF00;
-	nets[count++] = mine & 0xFFFFFF00;
 	for (i = 0; everywhere && i < sizeof(homes) / sizeof(homes[0]); i++)
 		nets[count++] = homes[i];
+	nets[count++] = mine & 0xFFFFFF00;
 	for (i = 0; i < count && !found; i++)
 	{
 		for (k = 0; k < i && nets[k] != nets[i]; k++)
@@ -247,6 +272,8 @@ int Wiibora_FindPC(char *ip, char *name, bool everywhere)
 		if (k == i)
 			found = ask_net(&f, nets[i], mine);
 	}
+	for (i = 0; i < 2 && everywhere && !found; i++)
+		found = ask_net(&f, homes[i], mine);
 	net_close(f.sock);
 	if (found)
 	{
@@ -254,11 +281,8 @@ int Wiibora_FindPC(char *ip, char *name, bool everywhere)
 		return 1;
 	}
 	a.s_addr = htonl(mine);
-	if (f.bad)
-		snprintf(Wiibora_FindReport, sizeof(Wiibora_FindReport), "Wii at %s; %d asked, %d could not be sent, error %d",
-			inet_ntoa(a), f.ok, f.bad, f.err);
-	else
-		snprintf(Wiibora_FindReport, sizeof(Wiibora_FindReport), "Wii at %s; %d asked, no answer", inet_ntoa(a), f.ok);
+	snprintf(Wiibora_FindReport, sizeof(Wiibora_FindReport), "Wii at %s, saved PC %s; %d asked, %d not sent (%d), %d heard, read error %d",
+		inet_ntoa(a), saved ? Settings.WiiboraPC : "none", f.ok, f.bad, f.err, f.heard, f.rx_err);
 	gprintf("Wiibora: no answer from xerabora (%s)\n", Wiibora_FindReport);
 	return 0;
 }
