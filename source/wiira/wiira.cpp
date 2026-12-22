@@ -11,6 +11,7 @@
 
 #include "wiira.h"
 #include "wiira_stub_bin.h"
+#include "wiira_agent_bin.h"
 #include "settings/CSettings.h"
 #include "settings/CGameSettings.h"
 #include "settings/SettingsEnums.h"
@@ -22,6 +23,9 @@
 #define MEM2_HI      ((volatile u32 *)0x80003128)
 #define ARENA_END    0x935E0000
 #define ARENA_WIIRA 0x935D0000
+#define AGENT_HEAD   (ARENA_WIIRA + 0x0FC0)   /* R_OWN in xerabora's wii/wiira.h */
+#define AGENT_AT     (ARENA_WIIRA + 0x1000)   /* R_AGENT: it is linked for this address */
+#define AGENT_MAX    0x2000
 #define MSG_DONTWAIT_IOS 4    /* IOS's SO_MSG_NONBLOCK */
 #define STUB_STATE   80          /* the stub's variables, after its code */
 #define M_WBQ1       0x57425131
@@ -143,6 +147,32 @@ static int LowerFixedEnd(u32 *code, u32 len)
 	return n;
 }
 
+/* Puts the loader's own copy of the achievement agent in the memory kept
+   for it, with the head the stub looks for. The stub runs this one when
+   the PC has the same, and takes the PC's only when it has another version
+   or this did not last until the game ran. */
+static void PlaceAgent(void)
+{
+	const u32 size = wiira_agent_bin_size - 4;   /* the entry's offset, then the agent */
+	u32 *head = (u32 *)AGENT_HEAD, *code = (u32 *)AGENT_AT;
+	u32 sum = 0;
+
+	if (size > AGENT_MAX || (size & 3))
+		return;
+	memcpy(code, wiira_agent_bin + 4, size);
+	for (u32 i = 0; i < size / 4; i++)
+		sum += code[i];
+	head[0] = 0x57424131;                        /* "WBA1", as from the PC */
+	head[1] = size;
+	head[2] = 0;
+	head[3] = size;
+	head[4] = sum;
+	memcpy(&head[5], wiira_agent_bin, 4);
+	DCFlushRange((void *)AGENT_HEAD, AGENT_AT + size - AGENT_HEAD);
+	ICInvalidateRange(code, size);
+	gprintf("wiira: the agent is in place, %u bytes\n", size);
+}
+
 void Wiira_ReserveMemory(const u8 *gameid)
 {
 	/* already lowered: a gameconfig.txt from an old SD card setup did it.
@@ -172,6 +202,7 @@ void Wiira_ReserveMemory(const u8 *gameid)
 	*MEM2_HI = ARENA_WIIRA;
 	DCFlushRange((void *)MEM2_HI, 4);
 	gprintf("wiira: MEM2 arena ends at %08X\n", ARENA_WIIRA);
+	PlaceAgent();
 }
 
 static void put32(u8 *p, u32 v)

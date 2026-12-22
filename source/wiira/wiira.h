@@ -54,7 +54,8 @@ u32 Wiira_StubCode(const char *ip, u8 *out, u32 max);
 /* Keeps the agent's 64 KB from the game: lowers the MEM2 arena's end
    from 0x935E0000 to 0x935D0000 (gameconfig.txt's pokeifequal did the
    same), and in games that have that address in their own code, there
-   too. Call once the game's main.dol is in memory. */
+   too. Puts the achievement agent there. Call once the game's main.dol
+   is in memory. */
 void Wiira_ReserveMemory(const u8 *gameid);
 
 /* Asks the network where xerabora is: the last address, a broadcast,

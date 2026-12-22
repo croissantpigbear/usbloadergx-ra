@@ -39,12 +39,11 @@ no command to write to it (but see 2 below).
 1. **Which disc runs.** xeRAbora goes by the game's ID and the hash it learned
    for that ID on the PC. A changed disc with the same ID passes. The loader has
    to hash the disc it is about to start, as rcheevos does, and send that.
-2. **Which agent runs.** The stub runs the agent the PC sends, checked by a sum
-   only, and the agent calls the function in the game at the address the PC
-   names. A changed program on the PC could use either to change the game. The
-   agent must be ours, brought by the loader itself or checked by a real hash
-   (the code list has no room left for one in the stub), and find that address
-   itself.
+2. **Which agent runs.** Half done. The loader puts its own copy of the agent in
+   memory and the stub runs that one, from the loader's entry, when xeRAbora has
+   the same version. With another version the PC's is still loaded, checked by a
+   sum only: in hardcore the stub must refuse that. And the agent calls the
+   game's function at the address the PC names; it must find that itself.
 3. **Proof.** Nothing tells xeRAbora that this loader, with these rules, started
    the game. The PS2 has this (a keyed proof from official builds, whose key is
    hacan359's); the Wii needs its own, and an open-source build cannot hold a
