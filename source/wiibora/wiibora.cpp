@@ -64,16 +64,53 @@ u32 Wiibora_StubCode(const char *ip, u8 *out, u32 max)
 	return 8 + body;
 }
 
-void Wiibora_ReserveMemory(void)
+/* Games that take no notice of the MEM2 arena's end and have their own,
+   0x935E0000, in their code. They would use the agent's 64 KB as theirs. */
+static const struct { char id[4]; char region; u32 func, len; } FixedEnd[] =
 {
-	if (*MEM2_HI == ARENA_END)
+	/* Xenoblade Chronicles, mtl::MemManager::initialize: makes its MEM2
+	   pool from the arena's start up to MEM2_REGION_END (names and
+	   addresses from the github.com/xbret/xenoblade decompilation) */
+	{ "SX4", 'E', 0x804366B0, 0x2C8 },
+	{ "SX4", 'P', 0x804366B0, 0x2C8 },
+	{ "SX4", 'J', 0x80433D18, 0x2C8 },
+};
+
+/* lis rX,0x935E to lis rX,0x935D in len bytes at code. How many. */
+static int LowerFixedEnd(u32 *code, u32 len)
+{
+	int n = 0;
+
+	for (u32 i = 0; i < len / 4; i++)
+		if ((code[i] & 0xFC1FFFFF) == (0x3C000000 | (ARENA_END >> 16)))
+		{
+			code[i] = (code[i] & 0xFFFF0000) | (ARENA_WIIBORA >> 16);
+			n++;
+		}
+	return n;
+}
+
+void Wiibora_ReserveMemory(const u8 *gameid)
+{
+	if (*MEM2_HI != ARENA_END)
 	{
-		*MEM2_HI = ARENA_WIIBORA;
-		DCFlushRange((void *)MEM2_HI, 4);
-		gprintf("Wiibora: MEM2 arena ends at %08X\n", ARENA_WIIBORA);
-	}
-	else
 		gprintf("Wiibora: MEM2 arena ends at %08X, not %08X: left alone\n", *MEM2_HI, ARENA_END);
+		return;
+	}
+	for (u32 i = 0; i < sizeof(FixedEnd) / sizeof(FixedEnd[0]); i++)
+	{
+		if (memcmp(gameid, FixedEnd[i].id, 3) != 0 || gameid[3] != (u8)FixedEnd[i].region)
+			continue;
+		int n = LowerFixedEnd((u32 *)FixedEnd[i].func, FixedEnd[i].len);
+		DCFlushRange((void *)FixedEnd[i].func, FixedEnd[i].len);
+		ICInvalidateRange((void *)FixedEnd[i].func, FixedEnd[i].len);
+		gprintf("Wiibora: %.4s has its own end of MEM2: %d instructions changed\n", (const char *)gameid, n);
+		if (n == 0)
+			return;   /* the stub finds no memory kept for it and does nothing: the game runs */
+	}
+	*MEM2_HI = ARENA_WIIBORA;
+	DCFlushRange((void *)MEM2_HI, 4);
+	gprintf("Wiibora: MEM2 arena ends at %08X\n", ARENA_WIIBORA);
 }
 
 static void put32(u8 *p, u32 v)

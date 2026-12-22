@@ -756,7 +756,7 @@ int GameBooter::BootGame(struct discHdr *gameHdr, const s8 useOcarina)
 
 	//! Wiibora: keep the agent's 64 KB at the top of MEM2 from the game
 	if (wiibora)
-		Wiibora_ReserveMemory();
+		Wiibora_ReserveMemory(gameHeader.id);
 
 	//! Apply the 480p fix (enabled by default).
 	//! This needs to be done after the call to gamepatches(), after loading any code handler.
