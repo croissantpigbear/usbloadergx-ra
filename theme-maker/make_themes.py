@@ -216,7 +216,7 @@ def make(name, t, out, fonts):
     shutil.copyfile(os.path.join(fonts, t["font"]), os.path.join(d, "font.ttf"))
     shutil.copyfile(os.path.join(fonts, t["licence"]), os.path.join(d, t["licence"]))
     with open(os.path.join(out, name + ".them"), "w", newline="\n") as f:
-        f.write('# USB Loader GX theme: %s, by croissantpigbear. Made by themes/make_themes.py\n'
+        f.write('# USB Loader GX theme: %s, by croissantpigbear. Made by theme-maker/make_themes.py\n'
                 'msgid ""\nmsgstr ""\n"Theme-Title: %s\\n"\n"Theme-Team: croissantpigbear\\n"\n"Theme-Version: 2\\n"\n'
                 '"Theme-Layout: 2\\n"\n"Image-Folder: %s\\n"\n\n' % (t["title"], t["title"], name))
         for k, v in colours(t).items():
