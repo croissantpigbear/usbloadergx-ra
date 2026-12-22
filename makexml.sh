@@ -55,7 +55,7 @@ cat <<EOF > ./HBC/meta.xml
 USB Loader GX allows you to install your games to a USB storage device or SD card. You can then boot your games faster, download and use cheats, or apply various patches.
 
 RetroAchievements:
-https://github.com/croissantpigbear/wiira
+https://github.com/croissantpigbear/xerabora
 USB Loader GX:
 https://github.com/wiidev/usbloadergx
 Support:

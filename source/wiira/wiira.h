@@ -1,6 +1,6 @@
 /****************************************************************************
  * wiira: RetroAchievements for Wii games, through a PC on the network
- * running xeRAbora (https://github.com/croissantpigbear/wiira).
+ * running xeRAbora (https://github.com/croissantpigbear/xerabora).
  *
  * Built into the loader: the stub that brings in the achievement agent
  * goes into the game's code list with the PC's address in it, and the
