@@ -192,6 +192,21 @@ void StopGX()
 }
 
 /****************************************************************************
+ * ShowBlankScreen
+ *
+ * After StopGX(): a black picture instead of no picture, so that libogc's
+ * text can be read when starting a game crashes
+ ***************************************************************************/
+void ShowBlankScreen()
+{
+	VIDEO_ClearFrameBuffer(vmode, xfb[whichfb], COLOR_BLACK);
+	VIDEO_SetNextFramebuffer(xfb[whichfb]);
+	VIDEO_SetBlack(FALSE);
+	VIDEO_Flush();
+	VIDEO_WaitVSync();
+}
+
+/****************************************************************************
  * Menu_Render
  *
  * Renders everything current sent to GX, and flushes video

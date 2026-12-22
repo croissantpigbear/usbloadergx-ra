@@ -64,6 +64,7 @@
 #include "wad/nandtitle.h"
 #include "settings/GameTitles.h"
 #include "wiira/wiira.h"
+#include "video.h"
 #include "wiira/ratitles.h"
 #include "SystemMenu/SystemMenuResources.h"
 
@@ -568,6 +569,7 @@ int GameBooter::BootGame(struct discHdr *gameHdr, const s8 useOcarina)
 		}
 	}
 	AppCleanUp();
+	ShowBlankScreen();
 
 	gprintf("Settings.partition: %d\n", Settings.partition);
 

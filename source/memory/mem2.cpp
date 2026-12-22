@@ -6,7 +6,13 @@
 #include <string.h>
 #include <ogc/system.h>
 
-#define MAX_MEM1_ARENA_LO	((void *) (0x81700000-size))
+//! A game's apploader is loaded at 0x81200000 while the loader still runs
+//! (usbloader/apploader.c). What malloc() had put there was overwritten by it,
+//! and then written into it: some games crashed on starting, depending on how
+//! big the loader and its lists were. So malloc() stops short of it, and what
+//! does not fit goes to MEM2.
+#define MEM1_END	0x81200000
+#define MAX_MEM1_ARENA_LO	((void *) (MEM1_END - 0x10000 - size))
 #define MEM2_PRIORITY_SIZE	30720	// 30KB
 
 // Forbid the use of MEM2 through malloc
@@ -34,6 +40,8 @@ void MEM2_takeBigOnes(bool b)
 
 void MEM2_init(unsigned int mem2Size)
 {
+	if ((u32) SYS_GetArena1Hi() > MEM1_END)
+		SYS_SetArena1Hi((void *) MEM1_END);
 	g_mem2gp.init(mem2Size);
 }
 
