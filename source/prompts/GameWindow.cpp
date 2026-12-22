@@ -805,6 +805,8 @@ void GameWindow::BootGame(struct discHdr *header)
 			if (!WindowPrompt(tr( "RetroAchievements" ), msg, tr( "Continue" ), tr( "Cancel" )))
 				return;
 		}
+		if (!Wiira_CheckDisc(header))
+			return;
 	}
 
 	if (ocarinaChoice)

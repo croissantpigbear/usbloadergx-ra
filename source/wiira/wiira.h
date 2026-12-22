@@ -43,6 +43,11 @@ int Wiira_LeftOut(const struct discHdr *header, char *out, int max);
    a 60 Hz disc at 50. */
 u8 Wiira_VideoMode(const struct discHdr *header, u8 asked);
 
+/* Before a game starts: works out which disc it is (once: about as long as
+   reading 32 MB), tells xerabora, and asks the user when RetroAchievements
+   has no set for this version. False when the user cancels. */
+bool Wiira_CheckDisc(struct discHdr *header);
+
 /* Whether an address is a dotted IPv4 address (a.b.c.d). */
 bool Wiira_ValidIP(const char *ip);
 

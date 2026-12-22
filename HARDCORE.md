@@ -36,9 +36,14 @@ no command to write to it (but see 2 below).
 
 ## What is missing
 
-1. **Which disc runs.** xeRAbora goes by the game's ID and the hash it learned
-   for that ID on the PC. A changed disc with the same ID passes. The loader has
-   to hash the disc it is about to start, as rcheevos does, and send that.
+1. **Which disc runs.** Mostly done. Before a game on the drive starts, the
+   loader works out RetroAchievements' hash of it and tells xeRAbora, which goes
+   by that and not by the game's ID; a changed copy is not taken for the real one.
+   The hash is remembered in `retroachievements-discs.txt`, by a quick look at the
+   image: in hardcore it has to be worked out every time. An image with parts
+   left out (a WBFS without the update partition) is taken for the disc of its
+   region and revision: hardcore has to refuse it. A disc in the drive is not
+   hashed. And the message is plain UDP: see 3.
 2. **Which agent runs.** Half done. The loader puts its own copy of the agent in
    memory and the stub runs that one, from the loader's entry, when xeRAbora has
    the same version. With another version the PC's is still loaded, checked by a
