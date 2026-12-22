@@ -35,40 +35,39 @@ StartUpProcess::StartUpProcess()
 	//! Load default font for the next text outputs
 	Theme::LoadFont("");
 
-	background = new GuiImage(screenwidth, screenheight, (GXColor){0, 0, 0, 255});
+	//! The loading screen of USB Loader GX RA. No theme is loaded yet, so its two
+	//! pictures are always the built in ones (theme-maker/make_startup.py).
+	bgImageData = Resources::GetImageData("startup_bg.png");
+	background = new GuiImage(bgImageData);
 
-	GXImageData = Resources::GetImageData("gxlogo.png");
+	//! The trophy and the logo keep their shape on a wide screen
+	GXImageData = Resources::GetImageData("startup_art.png");
 	GXImage = new GuiImage(GXImageData);
+	GXImage->SetWidescreen(Settings.widescreen);
 	GXImage->SetAlignment(ALIGN_CENTER, ALIGN_MIDDLE);
-	GXImage->SetPosition(screenwidth / 2, screenheight / 2 - 50);
+	GXImage->SetPosition(screenwidth / 2, screenheight / 2 - 34);
 
-	titleTxt = new GuiText("Loading...", 24, (GXColor){255, 255, 255, 255});
+	titleTxt = new GuiText("Loading...", 24, (GXColor){255, 223, 148, 255});
 	titleTxt->SetAlignment(ALIGN_CENTER, ALIGN_MIDDLE);
-	titleTxt->SetPosition(screenwidth / 2, screenheight / 2 + 30);
+	titleTxt->SetPosition(screenwidth / 2, screenheight / 2 + 95);
 
 	messageTxt = new GuiText(" ", 22, (GXColor){255, 255, 255, 255});
 	messageTxt->SetAlignment(ALIGN_CENTER, ALIGN_MIDDLE);
-	messageTxt->SetPosition(screenwidth / 2, screenheight / 2 + 60);
+	messageTxt->SetPosition(screenwidth / 2, screenheight / 2 + 125);
 
-	versionTxt = new GuiText(" ", 18, (GXColor){255, 255, 255, 255});
+	versionTxt = new GuiText(" ", 18, (GXColor){170, 185, 205, 255});
 	versionTxt->SetAlignment(ALIGN_LEFT, ALIGN_BOTTOM);
 	versionTxt->SetPosition(23, screenheight - 20);
 
 // Please don't release unofficial builds w/o tagging them as such
-#if defined(FULLCHANNEL)
-	versionTxt->SetTextf("v4.0c Rev. %s (%s)", LOADER_REV, GIT_VER);
-#elif defined(GITRELEASE)
-	versionTxt->SetTextf("v4.0 Rev. %s (%s)", LOADER_REV, GIT_VER);
-#else
-	versionTxt->SetTextf("v4.0 Rev. %s (%s) / Unofficial", LOADER_REV, GIT_VER);
-#endif
+	versionTxt->SetTextf("USB Loader GX RA  %s   based on v4.0 Rev. %s / Unofficial", RA_VER, LOADER_REV);
 
 	if (strncmp(Settings.ConfigPath, "sd", 2) == 0)
-		cancelTxt = new GuiText("Press B to cancel or A to enable SD card mode", 22, (GXColor){255, 255, 255, 255});
+		cancelTxt = new GuiText("Press B to cancel or A to enable SD card mode", 22, (GXColor){170, 185, 205, 255});
 	else
-		cancelTxt = new GuiText("Press B to cancel", 22, (GXColor){255, 255, 255, 255});
+		cancelTxt = new GuiText("Press B to cancel", 22, (GXColor){170, 185, 205, 255});
 	cancelTxt->SetAlignment(ALIGN_CENTER, ALIGN_MIDDLE);
-	cancelTxt->SetPosition(screenwidth / 2, screenheight / 2 + 90);
+	cancelTxt->SetPosition(screenwidth / 2, screenheight / 2 + 155);
 
 	trigB = new GuiTrigger;
 	trigB->SetButtonOnlyTrigger(-1, WPAD_BUTTON_B | WPAD_CLASSIC_BUTTON_B, PAD_BUTTON_B);
@@ -89,6 +88,7 @@ StartUpProcess::StartUpProcess()
 StartUpProcess::~StartUpProcess()
 {
 	delete background;
+	delete bgImageData;
 	delete GXImageData;
 	delete GXImage;
 	delete titleTxt;

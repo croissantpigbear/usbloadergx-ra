@@ -24,6 +24,7 @@ private:
 
 	bool drawCancel;
 
+	GuiImageData *bgImageData;
 	GuiImageData *GXImageData;
 	GuiImage *background;
 	GuiImage *GXImage;

@@ -2,6 +2,9 @@
 
 # Semantic versioning would be better, but for now we'll continue to use the revision
 rev_new=$(cat version.txt)
+# The version of the RetroAchievements build
+ra_new=$(cat version-ra.txt)
+ra_old=$(sed -n 4p ./source/version.h 2>/dev/null | cut -d '"' -f 2)
 rev_old=$(sed -n 2p ./source/version.h 2>/dev/null | cut -d '"' -f 2)
 
 # Retrieve git info
@@ -11,11 +14,12 @@ commit_message=$(git show -s --format="%<(52,trunc)%s" HEAD 2>/dev/null | xargs 
 [ -z "$commit_message" ] && commit_message="unable to get the commit message"
 git_old=$(sed -n 3p ./source/version.h 2>/dev/null | cut -d '"' -f 2)
 
-if [ "$rev_new" != "$rev_old" ] || [ "$git_new" != "$git_old" ]; then
+if [ "$rev_new" != "$rev_old" ] || [ "$git_new" != "$git_old" ] || [ "$ra_new" != "$ra_old" ]; then
 	rm -f ./source/version.h 2>/dev/null
 	echo "// Don't manually edit this file" >> ./source/version.h
 	echo "#define LOADER_REV \"$rev_new\"" >> ./source/version.h
 	echo "#define GIT_VER \"$git_new\"" >> ./source/version.h
+	echo "#define RA_VER \"$ra_new\"" >> ./source/version.h
 fi
 
 if [ "$git_new" != "$git_old" ]; then
@@ -35,7 +39,7 @@ cat <<EOF > ./HBC/meta.xml
 <app version="1">
 	<name> USB Loader GX RA</name>
 	<coder>blackb0x; RetroAchievements: croissantpigbear</coder>
-	<version>4.0 r$rev_new-ra9</version>
+	<version>4.0 r$rev_new-$ra_new</version>
 	<release_date>$rev_date</release_date>
 	<!-- to enable arguments change disabled_arguments to arguments -->
 	<disabled_arguments>
