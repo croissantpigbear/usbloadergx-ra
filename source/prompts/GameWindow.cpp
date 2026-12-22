@@ -24,6 +24,7 @@
 #include "utils/tools.h"
 #include "cache/cache.hpp"
 #include "SoundOperations/MusicPlayer.h"
+#include "wiibora/wiibora.h"
 
 #define NONE		0
 #define LEFT		1
@@ -789,6 +790,10 @@ void GameWindow::BootGame(struct discHdr *header)
 		if(autoIOS == GAME_IOS_CUSTOM && !IosLoader::IsD2X(gameIOS))
 			defaultDolPrompt((char *) header->id);
 	}
+
+	//! Wiibora runs without cheats: nothing to ask
+	if (Wiibora_ForGame(header))
+		ocarinaChoice = OCARINA_OFF;
 
 	if (ocarinaChoice)
 	{

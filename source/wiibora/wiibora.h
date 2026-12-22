@@ -12,12 +12,20 @@
 #define WIIBORA_H_
 
 #include <gctypes.h>
+#include "usbloader/disc.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 #define WIIBORA_PORT 46464
+
+/* Whether a game is to run with Wiibora: on (its own setting, else the
+   global one), a Wii disc game, with the PC's address set and no Gecko
+   debugger, which takes the code list room. Cheats and gameconfig.txt
+   are left out then: the stub fills the code list, and an achievement
+   run is not the place for cheats. */
+bool Wiibora_ForGame(const struct discHdr *header);
 
 /* Whether an address is a dotted IPv4 address (a.b.c.d). */
 bool Wiibora_ValidIP(const char *ip);

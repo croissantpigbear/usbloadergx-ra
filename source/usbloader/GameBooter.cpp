@@ -317,7 +317,7 @@ int GameBooter::BootGame(struct discHdr *gameHdr, const s8 useOcarina)
 	u8 reloadblock = game_cfg->iosreloadblock == INHERIT ? Settings.BlockIOSReload : game_cfg->iosreloadblock;
 	u8 Hooktype = game_cfg->Hooktype == INHERIT ? Settings.Hooktype : game_cfg->Hooktype;
 	u8 WiirdDebugger = game_cfg->WiirdDebugger == INHERIT ? Settings.WiirdDebugger : game_cfg->WiirdDebugger;
-	u8 wiiboraChoice = game_cfg->wiibora == INHERIT ? Settings.Wiibora : game_cfg->wiibora;
+	const bool wiiboraChoice = Wiibora_ForGame(&gameHeader);
 	u8 disableMotor = game_cfg->wpadMotor == INHERIT ? Settings.wpadMotor : game_cfg->wpadMotor;
 	u8 disableSpeaker = game_cfg->wpadSpeaker == INHERIT ? Settings.wpadSpeaker : game_cfg->wpadSpeaker;
 	u8 ScreenMode = game_cfg->ScreenMode == INHERIT ? Settings.ScreenMode : game_cfg->ScreenMode;
@@ -600,8 +600,8 @@ int GameBooter::BootGame(struct discHdr *gameHdr, const s8 useOcarina)
 	//! Load wip codes
 	load_wip_code(gameHeader.id);
 
-	//! Load Ocarina codes
-	if (ocarinaChoice)
+	//! Load Ocarina codes. Never with Wiibora: see Wiibora_ForGame()
+	if (ocarinaChoice && !wiiboraChoice)
 	{
 		//! Force hooktype if not selected but Ocarina is enabled
 		if (ocarina_load_code(Settings.Cheatcodespath, gameHeader.id) > 0 && Hooktype == OFF)
@@ -611,7 +611,7 @@ int GameBooter::BootGame(struct discHdr *gameHdr, const s8 useOcarina)
 	//! Wiibora: the stub in the code list, with the PC's address in it.
 	//! The Gecko debugger takes code list room the stub needs.
 	bool wiibora = false;
-	if (wiiboraChoice && gameHeader.tid == 0 && !WiirdDebugger && Wiibora_ValidIP(Settings.WiiboraPC))
+	if (wiiboraChoice)
 	{
 		static u8 stub[4096];
 		u32 n = Wiibora_StubCode(Settings.WiiboraPC, stub, sizeof(stub));
@@ -620,13 +620,12 @@ int GameBooter::BootGame(struct discHdr *gameHdr, const s8 useOcarina)
 		wiibora = r > 0;
 		if (wiibora && Hooktype == OFF)
 			Hooktype = 1;
-		gprintf("Wiibora: %s (PC %s)\n", r == 1 ? "on, with the game's cheats" : r == 2 ? "on, the game's cheats left out" : "could not be added", Settings.WiiboraPC);
+		gprintf("Wiibora: %s (PC %s)\n", wiibora ? "on" : "could not be added", Settings.WiiboraPC);
 	}
-	else if (wiiboraChoice && gameHeader.tid == 0)
-		gprintf("Wiibora: off for this boot (%s)\n", WiirdDebugger ? "the Gecko debugger is on" : "no PC address set");
 
-	//! Load gameconfig.txt even if ocarina disabled
-	if (Hooktype)
+	//! Load gameconfig.txt even if ocarina disabled. Not with Wiibora: the
+	//! built-in defaults are used, and the file may hold an old setup's pokes
+	if (Hooktype && !wiiboraChoice)
 		LoadGameConfig(Settings.Cheatcodespath);
 
 	//! Setup NAND emulation

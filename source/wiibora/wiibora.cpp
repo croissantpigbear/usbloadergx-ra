@@ -12,6 +12,8 @@
 #include "wiibora.h"
 #include "wiibora_stub_bin.h"
 #include "settings/CSettings.h"
+#include "settings/CGameSettings.h"
+#include "settings/SettingsEnums.h"
 #include "gecko.h"
 
 #define MEM2_HI      ((volatile u32 *)0x80003128)
@@ -21,6 +23,16 @@
 #define STUB_STATE   80          /* the stub's variables, after its code */
 #define M_WBQ1       0x57425131
 #define M_WBR1       0x57425231
+
+bool Wiibora_ForGame(const struct discHdr *header)
+{
+	GameCFG *cfg = GameSettings.GetGameCFG(header->id);
+	short on = cfg->wiibora == INHERIT ? Settings.Wiibora : cfg->wiibora;
+	short debugger = cfg->WiirdDebugger == INHERIT ? Settings.WiirdDebugger : cfg->WiirdDebugger;
+
+	return on && !debugger && header->tid == 0 && Wiibora_ValidIP(Settings.WiiboraPC) &&
+		(header->type == TYPE_GAME_WII_IMG || header->type == TYPE_GAME_WII_DISC);
+}
 
 bool Wiibora_ValidIP(const char *ip)
 {
@@ -92,7 +104,10 @@ static int LowerFixedEnd(u32 *code, u32 len)
 
 void Wiibora_ReserveMemory(const u8 *gameid)
 {
-	if (*MEM2_HI != ARENA_END)
+	/* already lowered: a gameconfig.txt from an old SD card setup did it.
+	   The game's own end still has to be changed then: leaving that out
+	   is what froze Xenoblade. */
+	if (*MEM2_HI != ARENA_END && *MEM2_HI != ARENA_WIIBORA)
 	{
 		gprintf("Wiibora: MEM2 arena ends at %08X, not %08X: left alone\n", *MEM2_HI, ARENA_END);
 		return;
@@ -106,7 +121,12 @@ void Wiibora_ReserveMemory(const u8 *gameid)
 		ICInvalidateRange((void *)FixedEnd[i].func, FixedEnd[i].len);
 		gprintf("Wiibora: %.4s has its own end of MEM2: %d instructions changed\n", (const char *)gameid, n);
 		if (n == 0)
-			return;   /* the stub finds no memory kept for it and does nothing: the game runs */
+		{
+			/* the stub finds no memory kept for it and does nothing: the game runs */
+			*MEM2_HI = ARENA_END;
+			DCFlushRange((void *)MEM2_HI, 4);
+			return;
+		}
 	}
 	*MEM2_HI = ARENA_WIIBORA;
 	DCFlushRange((void *)MEM2_HI, 4);
