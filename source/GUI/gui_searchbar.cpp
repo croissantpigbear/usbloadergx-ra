@@ -1,3 +1,4 @@
+#include "themes/gettheme.h"
 #include <wctype.h>
 #include "gui.h"
 #include "gui_searchbar.h"
@@ -16,8 +17,8 @@ class cSearchButton
 	public:
 		cSearchButton(wchar_t *Char, GuiImageData *keyImageData, GuiImageData *keyOverImageData, int x, int y,
 				GuiTrigger* trig, GuiSound* sndOver, GuiSound* sndClick) :
-			wchar(*Char), image(keyImageData), imageOver(keyOverImageData), text((char *) NULL, 20, ( GXColor )
-			{   0, 0, 0, 0xff}), button(&image, &imageOver, ALIGN_LEFT, ALIGN_TOP, x, y, trig, sndOver, sndClick, 1)
+			wchar(*Char), image(keyImageData), imageOver(keyOverImageData), text((char *) NULL, 20,
+			thColor("r=0 g=0 b=0 a=255 - keyboard key text color")), button(&image, &imageOver, ALIGN_LEFT, ALIGN_TOP, x, y, trig, sndOver, sndClick, 1)
 		{
 			text.SetText(Char);
 			button.SetLabel(&text);

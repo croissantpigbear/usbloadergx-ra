@@ -22,6 +22,7 @@
  * distribution.
  ***************************************************************************/
 #include "gui_checkbox.hpp"
+#include "themes/gettheme.h"
 
 #define WHITEBOX_RED_SIZE   4
 
@@ -34,10 +35,10 @@ GuiCheckbox::GuiCheckbox(int s)
 	Plus.SetParent(this);
 	Blackbox.SetParent(this);
 	Whitebox.SetParent(this);
-	Checksign.SetColor((GXColor) {0, 0, 0, 255});
-	Cross.SetColor((GXColor) {0, 0, 0, 255});
-	Plus.SetColor((GXColor) {0, 0, 0, 255});
-	Blackbox.SetColor((GXColor) {0, 0, 0, 255});
+	Checksign.SetColor(thColor("r=0 g=0 b=0 a=255 - checkbox browser text color"));
+	Cross.SetColor(thColor("r=0 g=0 b=0 a=255 - checkbox browser text color"));
+	Plus.SetColor(thColor("r=0 g=0 b=0 a=255 - checkbox browser text color"));
+	Blackbox.SetColor(thColor("r=0 g=0 b=0 a=255 - checkbox browser text color"));
 	Whitebox.SetColor((GXColor) {255, 255, 255, 255});
 
 	SetSize(30, 30);
@@ -52,10 +53,10 @@ GuiCheckbox::GuiCheckbox(int w, int h, int s)
 	Plus.SetParent(this);
 	Blackbox.SetParent(this);
 	Whitebox.SetParent(this);
-	Checksign.SetColor((GXColor) {0, 0, 0, 255});
-	Cross.SetColor((GXColor) {0, 0, 0, 255});
-	Plus.SetColor((GXColor) {0, 0, 0, 255});
-	Blackbox.SetColor((GXColor) {0, 0, 0, 255});
+	Checksign.SetColor(thColor("r=0 g=0 b=0 a=255 - checkbox browser text color"));
+	Cross.SetColor(thColor("r=0 g=0 b=0 a=255 - checkbox browser text color"));
+	Plus.SetColor(thColor("r=0 g=0 b=0 a=255 - checkbox browser text color"));
+	Blackbox.SetColor(thColor("r=0 g=0 b=0 a=255 - checkbox browser text color"));
 	Whitebox.SetColor((GXColor) {255, 255, 255, 255});
 
 	SetSize(w, h);

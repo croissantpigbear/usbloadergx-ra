@@ -9,3 +9,4 @@ usbloader_gx/
 /source/themes/filelist.h
 /source/version.h
 /usbloader_gx.zip
+__pycache__/
