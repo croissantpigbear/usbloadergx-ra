@@ -320,6 +320,14 @@ int GameBooter::BootGame(struct discHdr *gameHdr, const s8 useOcarina)
 	u8 Hooktype = game_cfg->Hooktype == INHERIT ? Settings.Hooktype : game_cfg->Hooktype;
 	u8 WiirdDebugger = game_cfg->WiirdDebugger == INHERIT ? Settings.WiirdDebugger : game_cfg->WiirdDebugger;
 	const bool raChoice = Wiira_ForGame(&gameHeader);
+	//! wiira: nothing that changes how the game plays (HARDCORE.md)
+	if (raChoice)
+	{
+		if (alternatedol == ALT_DOL_FROM_SD_USB)
+			alternatedol = OFF;
+		PrivServChoice = PRIVSERV_OFF;
+		videoChoice = Wiira_VideoMode(&gameHeader, videoChoice);
+	}
 	u8 disableMotor = game_cfg->wpadMotor == INHERIT ? Settings.wpadMotor : game_cfg->wpadMotor;
 	u8 disableSpeaker = game_cfg->wpadSpeaker == INHERIT ? Settings.wpadSpeaker : game_cfg->wpadSpeaker;
 	u8 ScreenMode = game_cfg->ScreenMode == INHERIT ? Settings.ScreenMode : game_cfg->ScreenMode;
@@ -599,8 +607,9 @@ int GameBooter::BootGame(struct discHdr *gameHdr, const s8 useOcarina)
 	if (PrivServChoice == PRIVSERV_CUSTOM)
 		gprintf("Custom address: %s\n", customAddress);
 
-	//! Load wip codes
-	load_wip_code(gameHeader.id);
+	//! Load wip codes. Never with wiira: they can patch anything in the game
+	if (!raChoice)
+		load_wip_code(gameHeader.id);
 
 	//! Load Ocarina codes. Never with wiira: see Wiira_ForGame()
 	if (ocarinaChoice && !raChoice)

@@ -84,6 +84,25 @@ extern "C" void free_wip()
 	ProcessedLength = 0;
 }
 
+//! whether load_wip_code() would find a file for the game
+extern "C" bool has_wip_code(const u8 *gameid)
+{
+	static const int lens[] = {6, 4, 3};
+	char filepath[150];
+
+	for (int i = 0; i < 3; i++)
+	{
+		snprintf(filepath, sizeof(filepath), "%s%.*s.wip", Settings.WipCodepath, lens[i], (const char *) gameid);
+		FILE * fp = fopen(filepath, "rb");
+		if (fp)
+		{
+			fclose(fp);
+			return true;
+		}
+	}
+	return false;
+}
+
 extern "C" int load_wip_code(u8 *gameid)
 {
 	char filepath[150];

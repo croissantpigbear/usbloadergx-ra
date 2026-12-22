@@ -770,7 +770,7 @@ void GameWindow::BootGame(struct discHdr *header)
 	if (header->type == TYPE_GAME_EMUNANDCHAN)
 		gameNandEmuMode = game_cfg->NandEmuMode == INHERIT ? Settings.NandEmuChanMode : game_cfg->NandEmuMode;
 
-	if (game_cfg->loadalternatedol == 2)
+	if (game_cfg->loadalternatedol == 2 && !Wiira_ForGame(header))
 	{
 		char filepath[200];
 		int n = snprintf(filepath, sizeof(filepath), "%s%s.dol", Settings.dolpath, IDfull);
@@ -794,7 +794,18 @@ void GameWindow::BootGame(struct discHdr *header)
 
 	//! wiira runs without cheats: nothing to ask
 	if (Wiira_ForGame(header))
+	{
+		char left[256];
+
 		ocarinaChoice = OCARINA_OFF;
+		if (Wiira_LeftOut(header, left, sizeof(left)) > 0)
+		{
+			char msg[400];
+			snprintf(msg, sizeof(msg), "%s\n\n%s", tr( "With RetroAchievements on, this game starts without:" ), left);
+			if (!WindowPrompt(tr( "RetroAchievements" ), msg, tr( "Continue" ), tr( "Cancel" )))
+				return;
+		}
+	}
 
 	if (ocarinaChoice)
 	{

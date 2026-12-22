@@ -14,6 +14,9 @@
 #include "settings/CSettings.h"
 #include "settings/CGameSettings.h"
 #include "settings/SettingsEnums.h"
+#include "language/gettext.h"
+#include "video.h"
+#include "patches/wip.h"
 #include "gecko.h"
 
 #define MEM2_HI      ((volatile u32 *)0x80003128)
@@ -32,6 +35,44 @@ bool Wiira_ForGame(const struct discHdr *header)
 
 	return on && !debugger && header->tid == 0 && Wiira_ValidIP(Settings.RAServerIP) &&
 		(header->type == TYPE_GAME_WII_IMG || header->type == TYPE_GAME_WII_DISC);
+}
+
+u8 Wiira_VideoMode(const struct discHdr *header, u8 asked)
+{
+	/* the regions Disc_SelectVMode() takes for NTSC: made for 60 Hz only */
+	if (!header->id[3] || !strchr("EJKNQT", header->id[3]))
+		return asked;
+	if (asked == VIDEO_MODE_PAL50)
+		return VIDEO_MODE_PAL60;
+	/* "system default" is 50 Hz on a PAL Wii without 60 Hz or 480p on */
+	if (asked == VIDEO_MODE_SYSDEFAULT && CONF_GetVideo() == CONF_VIDEO_PAL && CONF_GetEuRGB60() <= 0 &&
+		!(CONF_GetProgressiveScan() > 0 && VIDEO_HaveComponentCable()))
+		return VIDEO_MODE_PAL60;
+	return asked;
+}
+
+int Wiira_LeftOut(const struct discHdr *header, char *out, int max)
+{
+	GameCFG *cfg = GameSettings.GetGameCFG(header->id);
+	u8 server = cfg->PrivateServer == INHERIT ? Settings.PrivateServer : cfg->PrivateServer;
+	u8 video = cfg->video == INHERIT ? Settings.videomode : cfg->video;
+	const char *what[4];
+	int n = 0, at = 0;
+
+	out[0] = 0;
+	if (!Wiira_ForGame(header))
+		return 0;
+	if (cfg->loadalternatedol == ALT_DOL_FROM_SD_USB)
+		what[n++] = tr( "the program (.dol) from the SD card" );
+	if (has_wip_code(header->id))
+		what[n++] = tr( "the .wip patch file" );
+	if (server != PRIVSERV_OFF)
+		what[n++] = tr( "the private server" );
+	if (Wiira_VideoMode(header, video) != video)
+		what[n++] = tr( "50 Hz (60 Hz is used: this disc is made for it)" );
+	for (int i = 0; i < n && at < max; i++)
+		at += snprintf(out + at, max - at, "%s%s", i ? "\n" : "", what[i]);
+	return n;
 }
 
 bool Wiira_ValidIP(const char *ip)

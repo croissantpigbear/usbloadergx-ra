@@ -27,6 +27,22 @@ extern "C" {
    run is not the place for cheats. */
 bool Wiira_ForGame(const struct discHdr *header);
 
+/* The mods a game is not to have with wiira, whatever its settings say:
+   a program from the SD card in place of the disc's, a .wip patch file, a
+   private server (it patches the game, some with code from the network),
+   and 50 Hz for a disc made for 60, which is slow motion. With cheats and
+   gameconfig.txt that is everything the loader can change in how a game
+   plays. What only changes the picture, language or rumble stays. See
+   HARDCORE.md. */
+
+/* What a game's settings ask for that is left out, for the user: a line
+   each into out ("" when nothing is). Returns how many. */
+int Wiira_LeftOut(const struct discHdr *header, char *out, int max);
+
+/* The video mode to use: the one asked for, or PAL60 when that would run
+   a 60 Hz disc at 50. */
+u8 Wiira_VideoMode(const struct discHdr *header, u8 asked);
+
 /* Whether an address is a dotted IPv4 address (a.b.c.d). */
 bool Wiira_ValidIP(const char *ip);
 
