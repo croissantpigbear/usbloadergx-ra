@@ -43,7 +43,7 @@ THEMES = {
 # What is a picture of a thing, not of the loader: left as it is
 KEEP = re.compile(r"^(cero_|esrb_|pegi_|norating|player|rplayer|wiimote\d?\.|nunchuk|classic|gcncont|guitar|drums|dancepad|"
                   r"balance|wheel|zapper|wiispeak|microphone|motionplus|nintendods|wifi\d|boxBorder|nocover|nodisc|gxlogo|"
-                  r"credits_bg|gc_|icon_folder|battery|little_star|one\.)")
+                  r"credits_bg|gc_|icon_folder|battery|little_star|one\.|favorite\.|not_favorite\.)")
 # Black text goes on these, whatever the theme
 LIGHT = re.compile(r"^(button_dialogue_box|settings_title|credits_button|tooltip_|gameinfo|addressbar|closebutton|exit_button|"
                    r"pageindicator|theme_box)")
@@ -80,6 +80,8 @@ def recolour(im, t, light=False, stops=None):
     blue = (b >= r) & (b >= g * .92)
     k = np.clip((sat - .10) / .25, 0, 1) * blue
     out = grey * (1 - k[..., None]) + tint * k[..., None]
+    warm = (np.clip((sat - .35) / .25, 0, 1) * ~blue * (mx > 60))[..., None]      # red, yellow: they mean something
+    out = out * (1 - warm) + a[..., :3] * warm
     return Image.fromarray(np.dstack([out, al]).clip(0, 255).astype("uint8"), "RGBA")
 
 
@@ -179,6 +181,7 @@ def colours(t):
         elif "banner icon frame" in k: continue
         elif "RetroAchievements count" in k: v = c(t["count"])
         elif "carousel game name" in k: v = c(t["name"])
+        elif "banner window playcount" in k: v = c("#28221A")      # on the Wii's own light grey, in every theme
         elif k == "clock color": v = c(t["muted"])[:-3] + "240"
         elif "list text color over" in k: v = c(t["over"])
         elif k in ("prompt windows button text color", "game window details button text color"): v = c("#1A1408" if t["dark"] else t["text"])
@@ -203,6 +206,8 @@ def make(name, t, out, fonts):
             stops = [(0, (0, 0, 0)), (60, (0, 0, 0) if t["dark"] else C["text"]), (95, C["text"]), (165, C["text"] if t["dark"] else C["muted"]),
                      (184, C["muted"]), (203, C["panel2"]), (222, C["panel"] if t["dark"] else C["panel2"]), (255, C["panel2"] if t["dark"] else C["panel"])]
         recolour(im, t, light=bool(LIGHT.match(b)), stops=stops).save(os.path.join(d, b))
+    for b in ("favorite.png", "not_favorite.png"):      # version 1 had its own, to be written over
+        shutil.copyfile(os.path.join(SRC, b), os.path.join(d, b))
     background(name, t, False).save(os.path.join(d, "background.png"))
     background(name, t, True).save(os.path.join(d, "wbackground.png"))
     settings_bg(name, t).save(os.path.join(d, "settings_background.png"))
@@ -212,7 +217,7 @@ def make(name, t, out, fonts):
     shutil.copyfile(os.path.join(fonts, t["licence"]), os.path.join(d, t["licence"]))
     with open(os.path.join(out, name + ".them"), "w", newline="\n") as f:
         f.write('# USB Loader GX theme: %s, by croissantpigbear. Made by themes/make_themes.py\n'
-                'msgid ""\nmsgstr ""\n"Theme-Title: %s\\n"\n"Theme-Team: croissantpigbear\\n"\n"Theme-Version: 1\\n"\n'
+                'msgid ""\nmsgstr ""\n"Theme-Title: %s\\n"\n"Theme-Team: croissantpigbear\\n"\n"Theme-Version: 2\\n"\n'
                 '"Theme-Layout: 2\\n"\n"Image-Folder: %s\\n"\n\n' % (t["title"], t["title"], name))
         for k, v in colours(t).items():
             f.write('msgid "%s"\nmsgstr "%s"\n\n' % (k, v))
