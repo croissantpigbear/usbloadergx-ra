@@ -101,7 +101,7 @@ int WiiboraSM::GetMenuInternal()
 		ShowProgress(tr( "Looking for xerabora on the network..." ), " ", NULL, 0, 1);
 		if (!IsNetworkInit())
 			Initialize_Network(5);
-		found = IsNetworkInit() && Wiibora_FindPC(ip, name, 2500);
+		found = IsNetworkInit() && Wiibora_FindPC(ip, name, true);
 		ProgressStop();
 		ProgressCancelEnable(false);
 
@@ -117,7 +117,7 @@ int WiiboraSM::GetMenuInternal()
 		}
 		else
 		{
-			char msg[200];
+			char msg[320];
 			snprintf(msg, sizeof(msg), "%s\n\n(%s)", tr( "Start xerabora on the PC (same network as the Wii) and try again, or type its address." ), Wiibora_FindReport);
 			WindowPrompt(tr( "Not found" ), msg, tr( "OK" ));
 		}

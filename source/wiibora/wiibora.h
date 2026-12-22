@@ -32,13 +32,16 @@ u32 Wiibora_StubCode(const char *ip, u8 *out, u32 max);
    same). Call once the game's main.dol is in memory. */
 void Wiibora_ReserveMemory(void);
 
-/* Asks the network, by broadcast, where xerabora is. Needs the network
-   up. Fills ip (16 bytes) and name (the PC's name, 36 bytes) and
-   returns 1 when one answered within timeout_ms, else 0. */
-int Wiibora_FindPC(char *ip, char *name, int timeout_ms);
+/* Asks the network where xerabora is: the last address, a broadcast,
+   then address by address around the last one and on the Wii's own
+   network; with everywhere, the usual home networks too, for a Wii
+   behind a hotspot that routes. Needs the network up. Fills ip (16
+   bytes) and name (the PC's name, 36 bytes) and returns 1 when it
+   answered, else 0. */
+int Wiibora_FindPC(char *ip, char *name, bool everywhere);
 
 /* Why the last Wiibora_FindPC found nothing, for the user. */
-extern char Wiibora_FindReport[96];
+extern char Wiibora_FindReport[160];
 
 /* Called by the network thread once the network is up: when "find it
    at start-up" is on, looks for the PC again and remembers a new

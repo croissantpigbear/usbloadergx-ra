@@ -16,6 +16,7 @@
 #define MEM2_HI      ((volatile u32 *)0x80003128)
 #define ARENA_END    0x935E0000
 #define ARENA_WIIBORA 0x935D0000
+#define MSG_DONTWAIT_IOS 4    /* IOS's SO_MSG_NONBLOCK */
 #define STUB_STATE   80          /* the stub's variables, after its code */
 #define M_WBQ1       0x57425131
 #define M_WBR1       0x57425231
@@ -84,94 +85,180 @@ static u32 get32(const u8 *p)
 	return ((u32)p[0] << 24) | ((u32)p[1] << 16) | ((u32)p[2] << 8) | p[3];
 }
 
-char Wiibora_FindReport[96];
+char Wiibora_FindReport[160];
 
-static void send_q(s32 s, u32 addr, const u8 *q, int *ok, int *bad)
+/* IOS takes an 8-byte address (length, family, port, address) and turns
+   away the 16 of a sockaddr_in. libogc puts that right for bind and
+   connect but not for sendto and recvfrom. */
+#define IOS_ADDR_LEN 8
+
+struct find
+{
+	s32 sock;
+	int ok, bad, err;
+	char *ip, *name;
+};
+
+static void ask(struct find *f, u32 addr)
 {
 	struct sockaddr_in to;
+	u8 q[8];
+	int tries;
+	s32 r = -1;
 
-	memset(&to, 0, sizeof(to));
-	to.sin_family = AF_INET;
-	to.sin_len = sizeof(to);
-	to.sin_port = htons(WIIBORA_PORT);
-	to.sin_addr.s_addr = addr;
-	if (net_sendto(s, q, 8, 0, (struct sockaddr *)&to, sizeof(to)) >= 0)
-		(*ok)++;
-	else
-		(*bad)++;
+	put32(q, M_WBQ1);
+	put32(q + 4, 1);
+	for (tries = 0; tries < 3; tries++)
+	{
+		memset(&to, 0, sizeof(to));
+		to.sin_len = IOS_ADDR_LEN;
+		to.sin_family = AF_INET;
+		to.sin_port = htons(WIIBORA_PORT);
+		to.sin_addr.s_addr = addr;
+		r = net_sendto(f->sock, q, sizeof(q), 0, (struct sockaddr *)&to, IOS_ADDR_LEN);
+		if (r >= 0)
+		{
+			f->ok++;
+			return;
+		}
+		usleep(2000);            /* its buffers may be full: a moment */
+	}
+	f->bad++;
+	f->err = r;
 }
 
-int Wiibora_FindPC(char *ip, char *name, int timeout_ms)
+/* Reads what has come in for wait_ms at least; 1 when xerabora answered. */
+static int answered(struct find *f, int wait_ms)
 {
-	struct sockaddr_in from, me;
-	u8 q[8], r[64];
-	s32 s, one = 1, n;
-	socklen_t fromlen;
-	u32 mine, net, saved = 0, h;
-	int waited, round = 0, ok = 0, bad = 0;
+	struct sockaddr_in from;
+	socklen_t len;
+	u8 r[64];
+	s32 n;
+
+	for (;;)
+	{
+		memset(&from, 0, sizeof(from));
+		len = IOS_ADDR_LEN;
+		n = net_recvfrom(f->sock, r, sizeof(r), MSG_DONTWAIT_IOS, (struct sockaddr *)&from, &len);
+		if (n >= 48 && get32(r) == M_WBR1)
+		{
+			strlcpy(f->ip, inet_ntoa(from.sin_addr), 16);
+			r[47] = 0;
+			strlcpy(f->name, (const char *)r + 12, 36);
+			return 1;
+		}
+		if (n > 0)
+			continue;
+		if (wait_ms <= 0)
+			return 0;
+		usleep(10 * 1000);
+		wait_ms -= 10;
+	}
+}
+
+/* Asks every address of a /24 (host order, x.y.z.0). */
+static int ask_net(struct find *f, u32 net, u32 mine)
+{
+	u32 h;
+
+	for (h = 1; h < 255; h++)
+	{
+		if ((net | h) != mine)
+			ask(f, htonl(net | h));
+		if ((h & 15) == 0 && answered(f, 10))
+			return 1;
+	}
+	return answered(f, 400);
+}
+
+#define NET(a, b, c) (((u32)(a) << 24) | ((u32)(b) << 16) | ((u32)(c) << 8))
+
+int Wiibora_FindPC(char *ip, char *name, bool everywhere)
+{
+	/* The PC need not be on the Wii's own network: behind a hotspot that
+	   routes (a Pico, a phone, a travel router) the Wii has an address
+	   the PC never sees, broadcasts stay on the hotspot, and the PC is on
+	   the home network past it. These are the usual home networks. */
+	static const u32 homes[] = {
+		NET(192, 168, 1), NET(192, 168, 0), NET(192, 168, 2), NET(10, 0, 0),
+		NET(192, 168, 86), NET(192, 168, 68), NET(192, 168, 50), NET(192, 168, 178),
+		NET(192, 168, 100), NET(192, 168, 8), NET(10, 0, 1), NET(192, 168, 88),
+	};
+	u32 nets[2 + sizeof(homes) / sizeof(homes[0])];
+	struct find f;
+	struct sockaddr_in me;
+	struct in_addr a;
+	s32 one = 1;
+	u32 mine, saved = 0;
+	unsigned count = 0, i, k;
+	int found = 0;
 
 	Wiibora_FindReport[0] = 0;
-	mine = net_gethostip();   /* network order, as libogc keeps it */
+	mine = ntohl(net_gethostip());
 	if (mine == 0)
 	{
 		snprintf(Wiibora_FindReport, sizeof(Wiibora_FindReport), "the Wii has no address yet");
 		return 0;
 	}
-	s = net_socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
-	if (s < 0)
+	memset(&f, 0, sizeof(f));
+	f.ip = ip;
+	f.name = name;
+	f.sock = net_socket(AF_INET, SOCK_DGRAM, IPPROTO_IP);
+	if (f.sock < 0)
 	{
-		snprintf(Wiibora_FindReport, sizeof(Wiibora_FindReport), "no socket (%d)", s);
+		snprintf(Wiibora_FindReport, sizeof(Wiibora_FindReport), "no socket (%d)", (int)f.sock);
 		return 0;
 	}
 	memset(&me, 0, sizeof(me));
 	me.sin_family = AF_INET;
-	me.sin_len = sizeof(me);
-	me.sin_port = 0;
 	me.sin_addr.s_addr = INADDR_ANY;
-	net_bind(s, (struct sockaddr *)&me, sizeof(me));
-	net_setsockopt(s, SOL_SOCKET, SO_BROADCAST, &one, sizeof(one));
-	net_fcntl(s, F_SETFL, net_fcntl(s, F_GETFL, 0) | 4 /* IOS_O_NONBLOCK */);
-	if (Wiibora_ValidIP(Settings.WiiboraPC))
-		saved = inet_addr(Settings.WiiboraPC);
-	net = mine & htonl(0xFFFFFF00);   /* a home network: x.y.z.0/24 */
+	net_bind(f.sock, (struct sockaddr *)&me, sizeof(me));
+	net_setsockopt(f.sock, SOL_SOCKET, SO_BROADCAST, &one, sizeof(one));
+	net_fcntl(f.sock, F_SETFL, net_fcntl(f.sock, F_GETFL, 0) | MSG_DONTWAIT_IOS);   /* IOS's O_NONBLOCK is 4 too */
 
-	put32(q, M_WBQ1);
-	put32(q + 4, 1);
-	for (waited = 0; waited < timeout_ms; waited += 20)
+	/* where it was last time, twice */
+	if (Wiibora_ValidIP(Settings.WiiboraPC))
 	{
-		/* Every 600 ms: the last address, the broadcasts, and every
-		   address of the /24 one by one, as some Wiis and routers pass
-		   no broadcast on. 254 packets of 8 bytes. */
-		if (waited % 600 == 0 && round < 3)
+		saved = ntohl(inet_addr(Settings.WiiboraPC));
+		for (i = 0; i < 2 && !found; i++)
 		{
-			if (saved)
-				send_q(s, saved, q, &ok, &bad);
-			send_q(s, INADDR_BROADCAST, q, &ok, &bad);
-			send_q(s, net | htonl(255), q, &ok, &bad);
-			for (h = 1; h < 255; h++)
-				if ((net | htonl(h)) != mine)
-					send_q(s, net | htonl(h), q, &ok, &bad);
-			round++;
+			ask(&f, htonl(saved));
+			found = answered(&f, 300);
 		}
-		fromlen = sizeof(from);
-		n = net_recvfrom(s, r, sizeof(r), 0, (struct sockaddr *)&from, &fromlen);
-		if (n >= 48 && get32(r) == M_WBR1)
-		{
-			strlcpy(ip, inet_ntoa(from.sin_addr), 16);
-			r[47] = 0;
-			strlcpy(name, (const char *)r + 12, 36);
-			net_close(s);
-			gprintf("Wiibora: xerabora is at %s (%s)\n", ip, name);
-			return 1;
-		}
-		usleep(20 * 1000);
 	}
-	net_close(s);
+	/* the Wii's own network, by broadcast */
+	if (!found)
 	{
-		struct in_addr a;
-		a.s_addr = mine;
-		snprintf(Wiibora_FindReport, sizeof(Wiibora_FindReport), "Wii at %s; %d asked, %d failed to send", inet_ntoa(a), ok, bad);
+		ask(&f, INADDR_BROADCAST);
+		ask(&f, htonl((mine & 0xFFFFFF00) | 255));
+		found = answered(&f, 300);
 	}
+	/* then address by address: around the last one, the Wii's own
+	   network, and the usual home networks */
+	if (saved)
+		nets[count++] = saved & 0xFFFFFF00;
+	nets[count++] = mine & 0xFFFFFF00;
+	for (i = 0; everywhere && i < sizeof(homes) / sizeof(homes[0]); i++)
+		nets[count++] = homes[i];
+	for (i = 0; i < count && !found; i++)
+	{
+		for (k = 0; k < i && nets[k] != nets[i]; k++)
+			;
+		if (k == i)
+			found = ask_net(&f, nets[i], mine);
+	}
+	net_close(f.sock);
+	if (found)
+	{
+		gprintf("Wiibora: xerabora is at %s (%s)\n", ip, name);
+		return 1;
+	}
+	a.s_addr = htonl(mine);
+	if (f.bad)
+		snprintf(Wiibora_FindReport, sizeof(Wiibora_FindReport), "Wii at %s; %d asked, %d could not be sent, error %d",
+			inet_ntoa(a), f.ok, f.bad, f.err);
+	else
+		snprintf(Wiibora_FindReport, sizeof(Wiibora_FindReport), "Wii at %s; %d asked, no answer", inet_ntoa(a), f.ok);
 	gprintf("Wiibora: no answer from xerabora (%s)\n", Wiibora_FindReport);
 	return 0;
 }
@@ -184,7 +271,7 @@ void Wiibora_NetworkUp(void)
 	if (done || !Settings.Wiibora || !Settings.WiiboraFind)
 		return;
 	done = true;
-	if (Wiibora_FindPC(ip, name, 1500) && strcmp(ip, Settings.WiiboraPC) != 0)
+	if (Wiibora_FindPC(ip, name, false) && strcmp(ip, Settings.WiiboraPC) != 0)
 	{
 		strlcpy(Settings.WiiboraPC, ip, sizeof(Settings.WiiboraPC));
 		strlcpy(Settings.WiiboraPCName, name, sizeof(Settings.WiiboraPCName));
