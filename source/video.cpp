@@ -15,6 +15,7 @@
 #include <unistd.h>
 #include <wiiuse/wpad.h>
 
+#include "memory/mem2.h"
 #include "GUI/gui.h"
 #include "ImageOperations/TextureConverter.h"
 #include "ImageOperations/ImageWrite.h"
@@ -154,6 +155,7 @@ void InitVideo()
 
 	// Initialize GX
 	GXColor background = { 0, 0, 0, 0xff };
+	MEM1_skipApploader();
 	gp_fifo = (u8 *) memalign(32, GP_FIFO_SIZE);
 	memset (gp_fifo, 0, GP_FIFO_SIZE);
 	GX_Init (gp_fifo, GP_FIFO_SIZE);

@@ -7,12 +7,16 @@
 #include <ogc/system.h>
 
 //! A game's apploader is loaded at 0x81200000 while the loader still runs
-//! (usbloader/apploader.c). What malloc() had put there was overwritten by it,
-//! and then written into it: some games crashed on starting, depending on how
-//! big the loader and its lists were. So malloc() stops short of it, and what
-//! does not fit goes to MEM2.
-#define MEM1_END	0x81200000
-#define MAX_MEM1_ARENA_LO	((void *) (MEM1_END - 0x10000 - size))
+//! (usbloader/apploader.c), and reads the game's tables to just after itself.
+//! What malloc() had put there was overwritten by it, and then written into
+//! it: some games crashed on starting, depending on how big the loader and its
+//! lists were. So malloc()'s MEM1 starts past it, from the graphics FIFO on:
+//! only the loader itself and the two framebuffers are below. (Stopping short of it leaves
+//! too little: small blocks then go to MEM2, whose allocator walks one list of
+//! them all, and start-up takes noticeably longer.)
+#define MEM1_START	0x81300000
+#define MEM1_END	0x81700000
+#define MAX_MEM1_ARENA_LO	((void *) (MEM1_END-size))
 #define MEM2_PRIORITY_SIZE	30720	// 30KB
 
 // Forbid the use of MEM2 through malloc
@@ -38,10 +42,17 @@ void MEM2_takeBigOnes(bool b)
 	g_bigGoesToMem2 = b;
 }
 
-void MEM2_init(unsigned int mem2Size)
+void MEM1_skipApploader(void)
 {
+	//! newlib's malloc() takes the gap for memory somebody else asked for
+	if ((u32) SYS_GetArena1Lo() < MEM1_START)
+		SYS_SetArena1Lo((void *) MEM1_START);
 	if ((u32) SYS_GetArena1Hi() > MEM1_END)
 		SYS_SetArena1Hi((void *) MEM1_END);
+}
+
+void MEM2_init(unsigned int mem2Size)
+{
 	g_mem2gp.init(mem2Size);
 }
 
