@@ -35,7 +35,7 @@ cat <<EOF > ./HBC/meta.xml
 <app version="1">
 	<name> USB Loader GX (Wiibora)</name>
 	<coder>blackb0x; Wiibora: croissantpigbear</coder>
-	<version>4.0 r$rev_new-wiibora5</version>
+	<version>4.0 r$rev_new-wiibora6</version>
 	<release_date>$rev_date</release_date>
 	<!-- to enable arguments change disabled_arguments to arguments -->
 	<disabled_arguments>

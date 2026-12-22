@@ -344,6 +344,13 @@ int Wiibora_FindPC(char *ip, char *name, bool everywhere)
 	return 0;
 }
 
+static volatile bool Ready = false;
+
+bool Wiibora_Ready(void)
+{
+	return Ready || !Settings.WiiboraFind;
+}
+
 void Wiibora_NetworkUp(void)
 {
 	static bool done = false;
@@ -358,4 +365,5 @@ void Wiibora_NetworkUp(void)
 		strlcpy(Settings.WiiboraPCName, name, sizeof(Settings.WiiboraPCName));
 		Settings.Save();
 	}
+	Ready = true;
 }

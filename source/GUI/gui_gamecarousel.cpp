@@ -6,6 +6,7 @@
  * GUI class definitions
  ***************************************************************************/
 
+#include "wiibora/ratitles.h"
 #include "gui.h"
 #include "wpad.h"
 #include "menu.h"
@@ -324,7 +325,7 @@ void GuiGameCarousel::Update(GuiTrigger * t)
 		if (selectedItem >= 0)
 		{
 			game[selectedItem]->SetEffect(EFFECT_SCALE, 1, 130);
-			gamename->SetText(GameTitles.GetTitle(gameList[gameIndex[selectedItem]]));
+			gamename->SetText(RA_Title(gameList[gameIndex[selectedItem]]).c_str());
 		}
 		else gamename->SetText((char*) NULL);
 		if (selectedItem_old >= 0) game[selectedItem_old]->SetEffect(EFFECT_SCALE, -1, 100);

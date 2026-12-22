@@ -57,6 +57,9 @@ extern char Wiibora_FindReport[160];
    address (its address may change with DHCP). */
 void Wiibora_NetworkUp(void);
 
+/* That look is over (or not wanted): the address is as good as it gets. */
+bool Wiibora_Ready(void);
+
 #ifdef __cplusplus
 }
 #endif

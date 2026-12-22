@@ -255,6 +255,7 @@ class CSettings
 		short PrivateServer;
 		short Wiibora;
 		short WiiboraFind;
+		short WiiboraTitles;
 		char WiiboraPC[16];
 		char WiiboraPCName[36];
 

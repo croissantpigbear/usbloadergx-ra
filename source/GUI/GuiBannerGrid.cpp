@@ -14,6 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  ****************************************************************************/
+#include "wiibora/ratitles.h"
 #include "GuiBannerGrid.h"
 #include "themes/CTheme.h"
 #include "settings/CSettings.h"
@@ -222,7 +223,7 @@ void GuiBannerGrid::UpdateTooltips(void)
 		{
 			if(gridBtn[i]->GetState() == STATE_DISABLED)
 				gridBtn[i]->SetState(STATE_DEFAULT);
-			gridTT[i]->SetText(GameTitles.GetTitle(gameList[chIdx]));
+			gridTT[i]->SetText(RA_Title(gameList[chIdx]).c_str());
 			gridBtn[i]->SetToolTip(gridTT[i], 0, 30, ALIGN_CENTER, ALIGN_BOTTOM);
 
 			if(gridTT[i]->GetLeft() < 20)

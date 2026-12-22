@@ -1,4 +1,5 @@
 #include <unistd.h>
+#include "wiibora/ratitles.h"
 #include "GameBrowseMenu.hpp"
 #include "banner/BannerAsync.h"
 #include "Controls/DeviceHandler.hpp"
@@ -1136,6 +1137,8 @@ int GameBrowseMenu::MainLoop()
 {
 	UpdateClock();
 	CheckDiscSlotUpdate();
+	if (RA_Poll())
+		ReloadBrowser();
 
 	if (poweroffBtn->GetState() == STATE_CLICKED)
 	{

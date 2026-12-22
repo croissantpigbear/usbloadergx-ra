@@ -9,11 +9,19 @@
 #include "network/networkops.h"
 #include "language/gettext.h"
 #include "wiibora/wiibora.h"
+#include "wiibora/ratitles.h"
 
 static const char * OnOffText[] =
 {
 	trNOOP( "OFF" ),
 	trNOOP( "ON" )
+};
+
+static const char * TitlesText[] =
+{
+	trNOOP( "OFF" ),
+	trNOOP( "Progress" ),
+	trNOOP( "Titles and progress" )
 };
 
 WiiboraSM::WiiboraSM()
@@ -24,6 +32,7 @@ WiiboraSM::WiiboraSM()
 	Options->SetName(Idx++, "%s", tr( "PC address" ));
 	Options->SetName(Idx++, "%s", tr( "Find my PC now" ));
 	Options->SetName(Idx++, "%s", tr( "Find it at start-up" ));
+	Options->SetName(Idx++, "%s", tr( "In the game list" ));
 
 	SetOptionValues();
 }
@@ -51,6 +60,9 @@ void WiiboraSM::SetOptionValues()
 
 	//! Find it at start-up
 	Options->SetValue(Idx++, "%s", tr( OnOffText[Settings.WiiboraFind ? 1 : 0] ));
+
+	//! In the game list
+	Options->SetValue(Idx++, "%s", tr( TitlesText[Settings.WiiboraTitles < 0 || Settings.WiiboraTitles >= RATITLES_MAX ? 0 : Settings.WiiboraTitles] ));
 }
 
 int WiiboraSM::GetMenuInternal()
@@ -113,6 +125,7 @@ int WiiboraSM::GetMenuInternal()
 			strlcpy(Settings.WiiboraPC, ip, sizeof(Settings.WiiboraPC));
 			strlcpy(Settings.WiiboraPCName, name, sizeof(Settings.WiiboraPCName));
 			snprintf(msg, sizeof(msg), "%s %s (%s)", tr( "xerabora is at" ), ip, name);
+			RA_Refresh();
 			WindowPrompt(tr( "Found it" ), msg, tr( "OK" ));
 		}
 		else
@@ -127,6 +140,12 @@ int WiiboraSM::GetMenuInternal()
 	else if (ret == ++Idx)
 	{
 		Settings.WiiboraFind = Settings.WiiboraFind ? OFF : ON;
+	}
+
+	//! In the game list
+	else if (ret == ++Idx)
+	{
+		if (++Settings.WiiboraTitles >= RATITLES_MAX) Settings.WiiboraTitles = RATITLES_OFF;
 	}
 
 	SetOptionValues();

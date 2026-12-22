@@ -6,6 +6,7 @@
  * GUI class definitions
  ***************************************************************************/
 
+#include "wiibora/ratitles.h"
 #include "gui.h"
 #include "wpad.h"
 
@@ -220,9 +221,9 @@ void GuiGameList::UpdateListEntries()
 				game[i]->SetVisible(true);
 				game[i]->SetState(STATE_DEFAULT);
 			}
-			gameTxt[i]->SetText(GameTitles.GetTitle(gameList[next]));
+			gameTxt[i]->SetText(RA_Title(gameList[next]).c_str());
 			gameTxt[i]->SetPosition(24, 0);
-			gameTxtOver[i]->SetText(GameTitles.GetTitle(gameList[next]));
+			gameTxtOver[i]->SetText(RA_Title(gameList[next]).c_str());
 			gameTxtOver[i]->SetPosition(24, 0);
 
 			if (Settings.marknewtitles)

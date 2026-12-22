@@ -64,6 +64,7 @@
 #include "wad/nandtitle.h"
 #include "settings/GameTitles.h"
 #include "wiibora/wiibora.h"
+#include "wiibora/ratitles.h"
 #include "SystemMenu/SystemMenuResources.h"
 
 /* GCC 11 false positives */
@@ -278,6 +279,7 @@ int GameBooter::BootGame(struct discHdr *gameHdr, const s8 useOcarina)
 	if (!gameHdr)
 		return -1;
 
+	RA_Stop();
 	ocarinaAnswer = useOcarina;
 	struct discHdr gameHeader;
 	memcpy(&gameHeader, gameHdr, sizeof(struct discHdr));

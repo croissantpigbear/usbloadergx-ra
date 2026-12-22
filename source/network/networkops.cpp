@@ -14,6 +14,7 @@
 
 #include "networkops.h"
 #include "wiibora/wiibora.h"
+#include "wiibora/ratitles.h"
 #include "https.h"
 #include "update.h"
 #include "gecko.h"
@@ -79,6 +80,7 @@ void Initialize_Network(int retries)
  ***************************************************************************/
 void DeinitNetwork(void)
 {
+	RA_Stop();
 	NET_LOCK();
 	wolfSSL_Cleanup();
 	net_wc24cleanup();

@@ -249,6 +249,7 @@ void CSettings::SetDefault()
 	PrivateServer = OFF;
 	Wiibora = ON;
 	WiiboraFind = ON;
+	WiiboraTitles = 2; // RATITLES_ALL
 	WiiboraPC[0] = 0;
 	WiiboraPCName[0] = 0;
 	ProxyUseSystem = ON;
@@ -539,6 +540,7 @@ bool CSettings::Save()
 	fprintf(file, "CustomAddress = %s\n", CustomAddress);
 	fprintf(file, "Wiibora = %d\n", Wiibora);
 	fprintf(file, "WiiboraFind = %d\n", WiiboraFind);
+	fprintf(file, "WiiboraTitles = %d\n", WiiboraTitles);
 	fprintf(file, "WiiboraPC = %s\n", WiiboraPC);
 	fprintf(file, "WiiboraPCName = %s\n", WiiboraPCName);
 	fprintf(file, "URL_Banners = %s\n", URL_Banners);
@@ -1510,6 +1512,11 @@ bool CSettings::SetSetting(char *name, char *value)
 	else if (strcmp(name, "WiiboraFind") == 0)
 	{
 		WiiboraFind = atoi(value);
+		return true;
+	}
+	else if (strcmp(name, "WiiboraTitles") == 0)
+	{
+		WiiboraTitles = atoi(value);
 		return true;
 	}
 	else if (strcmp(name, "WiiboraPC") == 0)

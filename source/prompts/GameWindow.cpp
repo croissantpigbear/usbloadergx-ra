@@ -1,4 +1,5 @@
 #include <unistd.h>
+#include "wiibora/ratitles.h"
 #include "GameWindow.hpp"
 #include "usbloader/disc.h"
 #include "usbloader/wbfs.h"
@@ -507,7 +508,7 @@ void GameWindow::ChangeGame(int EffectDirection)
 	*/
 	
 	diskImg->SetImage(diskImgData);
-	nameTxt->SetText(GameTitles.GetTitle(header));
+	nameTxt->SetText(RA_Title(header).c_str());
 	playcntTxt->SetTextf("%s: %i", tr( "Play Count" ), GameStatistics.GetPlayCount(header));
 
 	int favoritevar = GameStatistics.GetFavoriteRank(header->id);
@@ -624,7 +625,7 @@ int GameWindow::MainLoop()
 			// Refresh and set the title for the window
 			wString oldFilter(gameList.GetCurrentFilter());
 			gameList.FilterList(oldFilter.c_str());
-            nameTxt->SetText(GameTitles.GetTitle(header));
+            nameTxt->SetText(RA_Title(header).c_str());
 			// Remember the games new position
 			for (int i = 0; i < gameList.size(); ++i)
 			{
