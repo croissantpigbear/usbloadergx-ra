@@ -20,6 +20,9 @@
 - Before a game starts it checks that RetroAchievements knows your version of the disc.
 - Three themes, installed by [Retro Shelf](https://github.com/croissantpigbear/retro-shelf).
 
+**A work in progress.** Ten games have been played with it on a real Wii so far:
+[the list](https://github.com/croissantpigbear/xerabora/blob/main/docs/WII-GAMES.md).
+
 **Softcore only.** Cheats and game patches are left out while achievements are on. [HARDCORE.md](HARDCORE.md)
 says what hardcore would still need. Wii games only: GameCube games start as before, without achievements.
 
