@@ -6,7 +6,7 @@
  * GUI class definitions
  ***************************************************************************/
 
-#include "wiibora/ratitles.h"
+#include "wiira/ratitles.h"
 #include "gui.h"
 #include "wpad.h"
 #include "menu.h"

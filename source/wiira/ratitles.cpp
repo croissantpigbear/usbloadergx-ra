@@ -19,7 +19,7 @@
 #include <network.h>
 
 #include "ratitles.h"
-#include "wiibora.h"
+#include "wiira.h"
 #include "settings/CSettings.h"
 #include "settings/GameTitles.h"
 #include "usbloader/GameList.h"
@@ -28,7 +28,7 @@
 
 #define M_WBG1    0x57424731
 #define M_WBP1    0x57425031
-#define ADDR_LEN  8              /* IOS's sockaddr: see wiibora.cpp */
+#define ADDR_LEN  8              /* IOS's sockaddr: see wiira.cpp */
 #define NONBLOCK  4              /* IOS's SO_MSG_NONBLOCK */
 #define ASK       128
 #define ANSWER    80
@@ -52,7 +52,7 @@ static bool IsWii(const struct discHdr *h)
 
 static const RAGame *Find(const struct discHdr *header)
 {
-	if (!IsWii(header) || !Settings.Wiibora || Settings.WiiboraTitles == RATITLES_OFF)
+	if (!IsWii(header) || !Settings.RetroAchievements || Settings.RATitles == RATITLES_OFF)
 		return NULL;
 	std::map<std::string, RAGame>::const_iterator g = Games.find(std::string((const char *)header->id, 6));
 	return g == Games.end() || g->second.total == 0 ? NULL : &g->second;
@@ -63,7 +63,7 @@ std::string RA_Name(const struct discHdr *header)
 	const RAGame *g = Find(header);
 
 	//! a title the user typed in stays
-	if (g && Settings.WiiboraTitles == RATITLES_ALL && !g->title.empty() &&
+	if (g && Settings.RATitles == RATITLES_ALL && !g->title.empty() &&
 		GameTitles.GetTitleType((const char *)header->id) != TITLETYPE_MANUAL_OVERRIDE)
 		return g->title;
 	return GameTitles.GetTitle(header);
@@ -164,7 +164,7 @@ static int AskBatch(s32 s, u32 batch, const RAAsk *games, u32 count)
 			memset(&to, 0, sizeof(to));
 			to.sin_len = ADDR_LEN;
 			to.sin_family = AF_INET;
-			to.sin_port = htons(WIIBORA_PORT);
+			to.sin_port = htons(WIIRA_PORT);
 			to.sin_addr.s_addr = inet_addr(PC);
 			net_sendto(s, out, 16 + count * ASK, 0, (struct sockaddr *)&to, ADDR_LEN);
 			sent++;
@@ -182,7 +182,7 @@ static int AskBatch(s32 s, u32 batch, const RAAsk *games, u32 count)
 			}
 			if (state != 1)
 			{
-				gprintf("Wiibora: no titles: %s\n", state == 2 ? "xerabora has no Web API key" : "RetroAchievements did not answer");
+				gprintf("wiira: no titles: %s\n", state == 2 ? "xerabora has no Web API key" : "RetroAchievements did not answer");
 				return 0;
 			}
 			for (u32 i = 0; i < have && 20 + (i + 1) * ANSWER <= (u32)n; i++)
@@ -228,7 +228,7 @@ static void *Ask(void *arg)
 
 bool RA_Poll()
 {
-	if (!Settings.Wiibora || Settings.WiiboraTitles == RATITLES_OFF)
+	if (!Settings.RetroAchievements || Settings.RATitles == RATITLES_OFF)
 		return false;
 	if (!Loaded)
 	{
@@ -242,7 +242,7 @@ bool RA_Poll()
 			return false;
 		LWP_JoinThread(Thread, NULL);
 		Thread = LWP_THREAD_NULL;
-		gprintf("Wiibora: %u of %u games have achievements%s\n", (unsigned)Incoming.size(), (unsigned)Asking.size(), Good ? "" : " (not all asked)");
+		gprintf("wiira: %u of %u games have achievements%s\n", (unsigned)Incoming.size(), (unsigned)Asking.size(), Good ? "" : " (not all asked)");
 		if (!Good)
 			return false;
 		bool changed = Incoming.size() != Games.size();
@@ -257,7 +257,7 @@ bool RA_Poll()
 			Save();
 		return changed;
 	}
-	if (Asked || !IsNetworkInit() || !Wiibora_Ready() || !Wiibora_ValidIP(Settings.WiiboraPC))
+	if (Asked || !IsNetworkInit() || !Wiira_Ready() || !Wiira_ValidIP(Settings.RAServerIP))
 		return false;
 
 	std::vector<struct discHdr> &all = gameList.GetFullGameList();
@@ -276,7 +276,7 @@ bool RA_Poll()
 	if (Asking.empty())
 		return false;                // the list is not read yet, or has no Wii games
 	Asked = true;
-	strlcpy(PC, Settings.WiiboraPC, sizeof(PC));
+	strlcpy(PC, Settings.RAServerIP, sizeof(PC));
 	Incoming.clear();
 	Stop = Done = Good = false;
 	if (LWP_CreateThread(&Thread, Ask, NULL, NULL, 32 * 1024, 30) < 0)

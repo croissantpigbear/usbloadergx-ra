@@ -253,11 +253,11 @@ class CSettings
 		short GCInstallCompressed;
 		short GCInstallAligned;
 		short PrivateServer;
-		short Wiibora;
-		short WiiboraFind;
-		short WiiboraTitles;
-		char WiiboraPC[16];
-		char WiiboraPCName[36];
+		short RetroAchievements;
+		short RAFindServer;
+		short RATitles;
+		char RAServerIP[16];
+		char RAServerName[36];
 
 		// These variables are not saved to the settings file
 		bool FirstTimeRun;

@@ -366,11 +366,11 @@ void GameLoadSM::SetOptionValues()
 	else
 		Options->SetValue(Idx++, "%s", tr(OnOffAskText[GameConfig.ocarina]));
 
-	//! Settings: RetroAchievements (Wiibora)
-	if (GameConfig.wiibora == INHERIT)
+	//! Settings: RetroAchievements (wiira)
+	if (GameConfig.retroachievements == INHERIT)
 		Options->SetValue(Idx++, tr("Use global"));
 	else
-		Options->SetValue(Idx++, "%s", tr(OnOffText[GameConfig.wiibora]));
+		Options->SetValue(Idx++, "%s", tr(OnOffText[GameConfig.retroachievements]));
 
 	//! Settings: Private Server
 	if (GameConfig.PrivateServer == INHERIT)
@@ -603,10 +603,10 @@ int GameLoadSM::GetMenuInternal()
 		if (++GameConfig.ocarina >= OCARINA_MAX) GameConfig.ocarina = INHERIT;
 	}
 
-	//! Settings: RetroAchievements (Wiibora)
+	//! Settings: RetroAchievements (wiira)
 	else if (ret == ++Idx)
 	{
-		if (++GameConfig.wiibora >= MAX_ON_OFF) GameConfig.wiibora = INHERIT;
+		if (++GameConfig.retroachievements >= MAX_ON_OFF) GameConfig.retroachievements = INHERIT;
 	}
 
 	//! Settings: Private Server

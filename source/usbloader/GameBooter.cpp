@@ -63,8 +63,8 @@
 #include "xml/GameTDB.hpp"
 #include "wad/nandtitle.h"
 #include "settings/GameTitles.h"
-#include "wiibora/wiibora.h"
-#include "wiibora/ratitles.h"
+#include "wiira/wiira.h"
+#include "wiira/ratitles.h"
 #include "SystemMenu/SystemMenuResources.h"
 
 /* GCC 11 false positives */
@@ -319,7 +319,7 @@ int GameBooter::BootGame(struct discHdr *gameHdr, const s8 useOcarina)
 	u8 reloadblock = game_cfg->iosreloadblock == INHERIT ? Settings.BlockIOSReload : game_cfg->iosreloadblock;
 	u8 Hooktype = game_cfg->Hooktype == INHERIT ? Settings.Hooktype : game_cfg->Hooktype;
 	u8 WiirdDebugger = game_cfg->WiirdDebugger == INHERIT ? Settings.WiirdDebugger : game_cfg->WiirdDebugger;
-	const bool wiiboraChoice = Wiibora_ForGame(&gameHeader);
+	const bool raChoice = Wiira_ForGame(&gameHeader);
 	u8 disableMotor = game_cfg->wpadMotor == INHERIT ? Settings.wpadMotor : game_cfg->wpadMotor;
 	u8 disableSpeaker = game_cfg->wpadSpeaker == INHERIT ? Settings.wpadSpeaker : game_cfg->wpadSpeaker;
 	u8 ScreenMode = game_cfg->ScreenMode == INHERIT ? Settings.ScreenMode : game_cfg->ScreenMode;
@@ -602,32 +602,32 @@ int GameBooter::BootGame(struct discHdr *gameHdr, const s8 useOcarina)
 	//! Load wip codes
 	load_wip_code(gameHeader.id);
 
-	//! Load Ocarina codes. Never with Wiibora: see Wiibora_ForGame()
-	if (ocarinaChoice && !wiiboraChoice)
+	//! Load Ocarina codes. Never with wiira: see Wiira_ForGame()
+	if (ocarinaChoice && !raChoice)
 	{
 		//! Force hooktype if not selected but Ocarina is enabled
 		if (ocarina_load_code(Settings.Cheatcodespath, gameHeader.id) > 0 && Hooktype == OFF)
 			Hooktype = 1;
 	}
 
-	//! Wiibora: the stub in the code list, with the PC's address in it.
+	//! wiira: the stub in the code list, with the PC's address in it.
 	//! The Gecko debugger takes code list room the stub needs.
-	bool wiibora = false;
-	if (wiiboraChoice)
+	bool wiira = false;
+	if (raChoice)
 	{
 		static u8 stub[4096];
-		u32 n = Wiibora_StubCode(Settings.WiiboraPC, stub, sizeof(stub));
+		u32 n = Wiira_StubCode(Settings.RAServerIP, stub, sizeof(stub));
 		int r = n ? ocarina_add_code(stub, n) : 0;
 
-		wiibora = r > 0;
-		if (wiibora && Hooktype == OFF)
+		wiira = r > 0;
+		if (wiira && Hooktype == OFF)
 			Hooktype = 1;
-		gprintf("Wiibora: %s (PC %s)\n", wiibora ? "on" : "could not be added", Settings.WiiboraPC);
+		gprintf("wiira: %s (PC %s)\n", wiira ? "on" : "could not be added", Settings.RAServerIP);
 	}
 
-	//! Load gameconfig.txt even if ocarina disabled. Not with Wiibora: the
+	//! Load gameconfig.txt even if ocarina disabled. Not with wiira: the
 	//! built-in defaults are used, and the file may hold an old setup's pokes
-	if (Hooktype && !wiiboraChoice)
+	if (Hooktype && !raChoice)
 		LoadGameConfig(Settings.Cheatcodespath);
 
 	//! Setup NAND emulation
@@ -755,9 +755,9 @@ int GameBooter::BootGame(struct discHdr *gameHdr, const s8 useOcarina)
 	//! Load Code handler if needed
 	load_handler(Hooktype, WiirdDebugger, Settings.WiirdDebuggerPause);
 
-	//! Wiibora: keep the agent's 64 KB at the top of MEM2 from the game
-	if (wiibora)
-		Wiibora_ReserveMemory(gameHeader.id);
+	//! wiira: keep the agent's 64 KB at the top of MEM2 from the game
+	if (wiira)
+		Wiira_ReserveMemory(gameHeader.id);
 
 	//! Apply the 480p fix (enabled by default).
 	//! This needs to be done after the call to gamepatches(), after loading any code handler.

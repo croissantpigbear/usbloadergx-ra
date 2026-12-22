@@ -1,5 +1,5 @@
 #include <unistd.h>
-#include "wiibora/ratitles.h"
+#include "wiira/ratitles.h"
 #include "GameWindow.hpp"
 #include "usbloader/disc.h"
 #include "usbloader/wbfs.h"
@@ -25,7 +25,7 @@
 #include "utils/tools.h"
 #include "cache/cache.hpp"
 #include "SoundOperations/MusicPlayer.h"
-#include "wiibora/wiibora.h"
+#include "wiira/wiira.h"
 
 #define NONE		0
 #define LEFT		1
@@ -792,8 +792,8 @@ void GameWindow::BootGame(struct discHdr *header)
 			defaultDolPrompt((char *) header->id);
 	}
 
-	//! Wiibora runs without cheats: nothing to ask
-	if (Wiibora_ForGame(header))
+	//! wiira runs without cheats: nothing to ask
+	if (Wiira_ForGame(header))
 		ocarinaChoice = OCARINA_OFF;
 
 	if (ocarinaChoice)

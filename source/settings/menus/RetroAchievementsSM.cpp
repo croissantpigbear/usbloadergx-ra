@@ -1,15 +1,15 @@
 /****************************************************************************
- * Wiibora settings: RetroAchievements through xerabora on a PC.
+ * RetroAchievements settings: the PC running xeRAbora, and the game list.
  ***************************************************************************/
 #include <string.h>
-#include "WiiboraSM.hpp"
+#include "RetroAchievementsSM.hpp"
 #include "settings/CSettings.h"
 #include "prompts/PromptWindows.h"
 #include "prompts/ProgressWindow.h"
 #include "network/networkops.h"
 #include "language/gettext.h"
-#include "wiibora/wiibora.h"
-#include "wiibora/ratitles.h"
+#include "wiira/wiira.h"
+#include "wiira/ratitles.h"
 
 static const char * OnOffText[] =
 {
@@ -24,11 +24,11 @@ static const char * TitlesText[] =
 	trNOOP( "Titles and progress" )
 };
 
-WiiboraSM::WiiboraSM()
+RetroAchievementsSM::RetroAchievementsSM()
 	: SettingsMenu(tr("RetroAchievements"), &GuiOptions, MENU_NONE)
 {
 	int Idx = 0;
-	Options->SetName(Idx++, "%s", tr( "Wiibora" ));
+	Options->SetName(Idx++, "%s", tr( "RetroAchievements" ));
 	Options->SetName(Idx++, "%s", tr( "PC address" ));
 	Options->SetName(Idx++, "%s", tr( "Find my PC now" ));
 	Options->SetName(Idx++, "%s", tr( "Find it at start-up" ));
@@ -37,20 +37,20 @@ WiiboraSM::WiiboraSM()
 	SetOptionValues();
 }
 
-void WiiboraSM::SetOptionValues()
+void RetroAchievementsSM::SetOptionValues()
 {
 	int Idx = 0;
 
-	//! Wiibora
-	Options->SetValue(Idx++, "%s", tr( OnOffText[Settings.Wiibora ? 1 : 0] ));
+	//! RetroAchievements
+	Options->SetValue(Idx++, "%s", tr( OnOffText[Settings.RetroAchievements ? 1 : 0] ));
 
 	//! PC address
-	if (Wiibora_ValidIP(Settings.WiiboraPC))
+	if (Wiira_ValidIP(Settings.RAServerIP))
 	{
-		if (Settings.WiiboraPCName[0])
-			Options->SetValue(Idx++, "%s (%s)", Settings.WiiboraPC, Settings.WiiboraPCName);
+		if (Settings.RAServerName[0])
+			Options->SetValue(Idx++, "%s (%s)", Settings.RAServerIP, Settings.RAServerName);
 		else
-			Options->SetValue(Idx++, "%s", Settings.WiiboraPC);
+			Options->SetValue(Idx++, "%s", Settings.RAServerIP);
 	}
 	else
 		Options->SetValue(Idx++, "%s", tr( "Not set" ));
@@ -59,13 +59,13 @@ void WiiboraSM::SetOptionValues()
 	Options->SetValue(Idx++, " ");
 
 	//! Find it at start-up
-	Options->SetValue(Idx++, "%s", tr( OnOffText[Settings.WiiboraFind ? 1 : 0] ));
+	Options->SetValue(Idx++, "%s", tr( OnOffText[Settings.RAFindServer ? 1 : 0] ));
 
 	//! In the game list
-	Options->SetValue(Idx++, "%s", tr( TitlesText[Settings.WiiboraTitles < 0 || Settings.WiiboraTitles >= RATITLES_MAX ? 0 : Settings.WiiboraTitles] ));
+	Options->SetValue(Idx++, "%s", tr( TitlesText[Settings.RATitles < 0 || Settings.RATitles >= RATITLES_MAX ? 0 : Settings.RATitles] ));
 }
 
-int WiiboraSM::GetMenuInternal()
+int RetroAchievementsSM::GetMenuInternal()
 {
 	int ret = optionBrowser->GetClickedOption();
 
@@ -74,30 +74,30 @@ int WiiboraSM::GetMenuInternal()
 
 	int Idx = -1;
 
-	//! Wiibora
+	//! RetroAchievements
 	if (ret == ++Idx)
 	{
-		Settings.Wiibora = Settings.Wiibora ? OFF : ON;
-		if (Settings.Wiibora && !Wiibora_ValidIP(Settings.WiiboraPC))
-			WindowPrompt(tr( "Wiibora" ), tr( "Set the address of the PC running xerabora, or choose Find my PC now." ), tr( "OK" ));
+		Settings.RetroAchievements = Settings.RetroAchievements ? OFF : ON;
+		if (Settings.RetroAchievements && !Wiira_ValidIP(Settings.RAServerIP))
+			WindowPrompt(tr( "RetroAchievements" ), tr( "Set the address of the PC running xeRAbora, or choose Find my PC now." ), tr( "OK" ));
 	}
 
 	//! PC address
 	else if (ret == ++Idx)
 	{
 		char entered[16];
-		strlcpy(entered, Settings.WiiboraPC, sizeof(entered));
+		strlcpy(entered, Settings.RAServerIP, sizeof(entered));
 		if (OnScreenNumpad(entered, sizeof(entered)))
 		{
 			if (entered[0] == 0)
 			{
-				Settings.WiiboraPC[0] = 0;
-				Settings.WiiboraPCName[0] = 0;
+				Settings.RAServerIP[0] = 0;
+				Settings.RAServerName[0] = 0;
 			}
-			else if (Wiibora_ValidIP(entered))
+			else if (Wiira_ValidIP(entered))
 			{
-				strlcpy(Settings.WiiboraPC, entered, sizeof(Settings.WiiboraPC));
-				Settings.WiiboraPCName[0] = 0;
+				strlcpy(Settings.RAServerIP, entered, sizeof(Settings.RAServerIP));
+				Settings.RAServerName[0] = 0;
 			}
 			else
 				WindowPrompt(tr( "Error:" ), tr( "That is not an address like 192.168.1.20." ), tr( "OK" ));
@@ -110,10 +110,10 @@ int WiiboraSM::GetMenuInternal()
 		char ip[16], name[36];
 		int found;
 
-		ShowProgress(tr( "Looking for xerabora on the network..." ), " ", NULL, 0, 1);
+		ShowProgress(tr( "Looking for xeRAbora on the network..." ), " ", NULL, 0, 1);
 		if (!IsNetworkInit())
 			Initialize_Network(5);
-		found = IsNetworkInit() && Wiibora_FindPC(ip, name, true);
+		found = IsNetworkInit() && Wiira_FindPC(ip, name, true);
 		ProgressStop();
 		ProgressCancelEnable(false);
 
@@ -122,16 +122,16 @@ int WiiboraSM::GetMenuInternal()
 		else if (found)
 		{
 			char msg[128];
-			strlcpy(Settings.WiiboraPC, ip, sizeof(Settings.WiiboraPC));
-			strlcpy(Settings.WiiboraPCName, name, sizeof(Settings.WiiboraPCName));
-			snprintf(msg, sizeof(msg), "%s %s (%s)", tr( "xerabora is at" ), ip, name);
+			strlcpy(Settings.RAServerIP, ip, sizeof(Settings.RAServerIP));
+			strlcpy(Settings.RAServerName, name, sizeof(Settings.RAServerName));
+			snprintf(msg, sizeof(msg), "%s %s (%s)", tr( "xeRAbora is at" ), ip, name);
 			RA_Refresh();
 			WindowPrompt(tr( "Found it" ), msg, tr( "OK" ));
 		}
 		else
 		{
 			char msg[320];
-			snprintf(msg, sizeof(msg), "%s\n\n(%s)", tr( "Start xerabora on the PC (same network as the Wii) and try again, or type its address." ), Wiibora_FindReport);
+			snprintf(msg, sizeof(msg), "%s\n\n(%s)", tr( "Start xeRAbora on the PC (same network as the Wii) and try again, or type its address." ), Wiira_FindReport);
 			WindowPrompt(tr( "Not found" ), msg, tr( "OK" ));
 		}
 	}
@@ -139,13 +139,13 @@ int WiiboraSM::GetMenuInternal()
 	//! Find it at start-up
 	else if (ret == ++Idx)
 	{
-		Settings.WiiboraFind = Settings.WiiboraFind ? OFF : ON;
+		Settings.RAFindServer = Settings.RAFindServer ? OFF : ON;
 	}
 
 	//! In the game list
 	else if (ret == ++Idx)
 	{
-		if (++Settings.WiiboraTitles >= RATITLES_MAX) Settings.WiiboraTitles = RATITLES_OFF;
+		if (++Settings.RATitles >= RATITLES_MAX) Settings.RATitles = RATITLES_OFF;
 	}
 
 	SetOptionValues();

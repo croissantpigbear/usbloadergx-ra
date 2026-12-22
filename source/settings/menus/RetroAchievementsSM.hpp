@@ -1,15 +1,15 @@
 /****************************************************************************
- * Wiibora settings: RetroAchievements through xerabora on a PC.
+ * RetroAchievements settings: the PC running xeRAbora, and the game list.
  ***************************************************************************/
-#ifndef WIIBORA_SM_HPP_
-#define WIIBORA_SM_HPP_
+#ifndef RETROACHIEVEMENTS_SM_HPP_
+#define RETROACHIEVEMENTS_SM_HPP_
 
 #include "SettingsMenu.hpp"
 
-class WiiboraSM : public SettingsMenu
+class RetroAchievementsSM : public SettingsMenu
 {
 	public:
-		WiiboraSM();
+		RetroAchievementsSM();
 	protected:
 		void SetOptionValues();
 		int GetMenuInternal();

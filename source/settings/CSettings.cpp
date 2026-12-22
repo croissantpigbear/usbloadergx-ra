@@ -247,11 +247,11 @@ void CSettings::SetDefault()
 	GCInstallCompressed = OFF;
 	GCInstallAligned = OFF;
 	PrivateServer = OFF;
-	Wiibora = ON;
-	WiiboraFind = ON;
-	WiiboraTitles = 2; // RATITLES_ALL
-	WiiboraPC[0] = 0;
-	WiiboraPCName[0] = 0;
+	RetroAchievements = ON;
+	RAFindServer = ON;
+	RATitles = 2; // RATITLES_ALL
+	RAServerIP[0] = 0;
+	RAServerName[0] = 0;
 	ProxyUseSystem = ON;
 	ProxyPort = 0;
 }
@@ -538,11 +538,11 @@ bool CSettings::Save()
 	fprintf(file, "GCInstallAligned = %d\n", GCInstallAligned);
 	fprintf(file, "PrivateServer = %d\n", PrivateServer);
 	fprintf(file, "CustomAddress = %s\n", CustomAddress);
-	fprintf(file, "Wiibora = %d\n", Wiibora);
-	fprintf(file, "WiiboraFind = %d\n", WiiboraFind);
-	fprintf(file, "WiiboraTitles = %d\n", WiiboraTitles);
-	fprintf(file, "WiiboraPC = %s\n", WiiboraPC);
-	fprintf(file, "WiiboraPCName = %s\n", WiiboraPCName);
+	fprintf(file, "RetroAchievements = %d\n", RetroAchievements);
+	fprintf(file, "RAFindServer = %d\n", RAFindServer);
+	fprintf(file, "RATitles = %d\n", RATitles);
+	fprintf(file, "RAServerIP = %s\n", RAServerIP);
+	fprintf(file, "RAServerName = %s\n", RAServerName);
 	fprintf(file, "URL_Banners = %s\n", URL_Banners);
 	fprintf(file, "URL_Covers2D = %s\n", URL_Covers2D);
 	fprintf(file, "URL_Covers3D = %s\n", URL_Covers3D);
@@ -1504,29 +1504,30 @@ bool CSettings::SetSetting(char *name, char *value)
 		PrivateServer = atoi(value);
 		return true;
 	}
-	else if (strcmp(name, "Wiibora") == 0)
+	//! The Wiibora... names are from this build's first versions (wiibora1-8)
+	else if (strcmp(name, "RetroAchievements") == 0 || strcmp(name, "Wiibora") == 0)
 	{
-		Wiibora = atoi(value);
+		RetroAchievements = atoi(value);
 		return true;
 	}
-	else if (strcmp(name, "WiiboraFind") == 0)
+	else if (strcmp(name, "RAFindServer") == 0 || strcmp(name, "WiiboraFind") == 0)
 	{
-		WiiboraFind = atoi(value);
+		RAFindServer = atoi(value);
 		return true;
 	}
-	else if (strcmp(name, "WiiboraTitles") == 0)
+	else if (strcmp(name, "RATitles") == 0 || strcmp(name, "WiiboraTitles") == 0)
 	{
-		WiiboraTitles = atoi(value);
+		RATitles = atoi(value);
 		return true;
 	}
-	else if (strcmp(name, "WiiboraPC") == 0)
+	else if (strcmp(name, "RAServerIP") == 0 || strcmp(name, "WiiboraPC") == 0)
 	{
-		strlcpy(WiiboraPC, value, sizeof(WiiboraPC));
+		strlcpy(RAServerIP, value, sizeof(RAServerIP));
 		return true;
 	}
-	else if (strcmp(name, "WiiboraPCName") == 0)
+	else if (strcmp(name, "RAServerName") == 0 || strcmp(name, "WiiboraPCName") == 0)
 	{
-		strlcpy(WiiboraPCName, value, sizeof(WiiboraPCName));
+		strlcpy(RAServerName, value, sizeof(RAServerName));
 		return true;
 	}
 	else if (strcmp(name, "EnabledCategories") == 0)

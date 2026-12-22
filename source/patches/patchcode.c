@@ -632,10 +632,10 @@ int ocarina_load_code(const char *CheatFilepath, u8 *gameid)
 }
 
 //---------------------------------------------------------------------------------
-// Wiibora: adds code lines (no header, no end line) to the codes loaded
+// wiira: adds code lines (no header, no end line) to the codes loaded
 // for the game. When both do not fit in the code list the game's own
-// cheats are left out. An old Wiibora .gct from the SD card (its stub,
-// with "WBCF" in it) is replaced, not added to.
+// cheats are left out. An old .gct from the SD card with the
+// stub ("WBCF") in it is replaced, not added to.
 // Returns 1 with the game's cheats kept, 2 without them, 0 when the
 // lines alone do not fit.
 int ocarina_add_code(const u8 *lines, u32 size)
@@ -662,7 +662,7 @@ int ocarina_add_code(const u8 *lines, u32 size)
 			kept = 8 + body + size + 8 <= room;
 		}
 		else
-			gprintf("Ocarina: the .gct is an old Wiibora stub; the built-in one goes in its place\n");
+			gprintf("Ocarina: the .gct is an old RetroAchievements stub; the built-in one goes in its place\n");
 	}
 	buf = (u8 *)MEM2_alloc(8 + (kept ? body : 0) + size + 8);
 	if (!buf)
@@ -678,7 +678,7 @@ int ocarina_add_code(const u8 *lines, u32 size)
 		MEM2_free(code_buf);
 	code_buf = buf;
 	code_size = 8 + body + size + 8;
-	gprintf("Ocarina: Wiibora added, %u bytes of codes%s\n", code_size, kept ? " with the game's cheats" : "");
+	gprintf("Ocarina: wiira added, %u bytes of codes%s\n", code_size, kept ? " with the game's cheats" : "");
 	return kept ? 1 : 2;
 }
 

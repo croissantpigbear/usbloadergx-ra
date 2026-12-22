@@ -35,7 +35,7 @@
 #include "HardDriveSM.hpp"
 #include "BannerSettingsMenu.hpp"
 #include "UpdateSM.hpp"
-#include "WiiboraSM.hpp"
+#include "RetroAchievementsSM.hpp"
 #include "SoundOperations/MusicPlayer.h"
 
 GlobalSettings::GlobalSettings()
@@ -123,7 +123,7 @@ void GlobalSettings::CreateSettingsMenu(int menuNr)
 		CurrentMenu = new LoaderSettings();
 		Append(CurrentMenu);
 	}
-	//! RetroAchievements (Wiibora)
+	//! RetroAchievements (wiira)
 	else if(menuNr == Idx++)
 	{
 		if(!Settings.godmode && (Settings.ParentalBlocks & BLOCK_LOADER_SETTINGS))
@@ -134,7 +134,7 @@ void GlobalSettings::CreateSettingsMenu(int menuNr)
 
 		HideMenu();
 		ResumeGui();
-		CurrentMenu = new WiiboraSM();
+		CurrentMenu = new RetroAchievementsSM();
 		Append(CurrentMenu);
 	}
 	//! Hard Drive Settings

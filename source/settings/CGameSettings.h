@@ -18,7 +18,7 @@ typedef struct _GameCFG
 	short ScreenMode;
 	short language;
 	short ocarina;
-	short wiibora;
+	short retroachievements;
 	short vipatch;
 	short ios;
 	short autoios;
@@ -92,7 +92,7 @@ typedef struct _GameCFG
 		this->ScreenMode = game.ScreenMode;
 		this->language = game.language;
 		this->ocarina = game.ocarina;
-		this->wiibora = game.wiibora;
+		this->retroachievements = game.retroachievements;
 		this->vipatch = game.vipatch;
 		this->ios = game.ios;
 		this->autoios = game.autoios;

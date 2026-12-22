@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  ****************************************************************************/
-#include "wiibora/ratitles.h"
+#include "wiira/ratitles.h"
 #include "GuiBannerGrid.h"
 #include "themes/CTheme.h"
 #include "settings/CSettings.h"

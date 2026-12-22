@@ -50,7 +50,7 @@ SOURCES		:=	source \
 				source/utils/minizip \
 				source/usbloader/wbfs \
 				source/cache \
-				source/wiibora
+				source/wiira
 DATA		:=	data/images \
 				data/fonts \
 				data/sounds \

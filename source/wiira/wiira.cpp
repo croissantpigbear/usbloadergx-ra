@@ -1,5 +1,5 @@
 /****************************************************************************
- * Wiibora built into USB Loader GX: see wiibora.h.
+ * wiira built into USB Loader GX: see wiira.h.
  ***************************************************************************/
 #include <stdio.h>
 #include <string.h>
@@ -9,8 +9,8 @@
 #include <ogcsys.h>
 #include <network.h>
 
-#include "wiibora.h"
-#include "wiibora_stub_bin.h"
+#include "wiira.h"
+#include "wiira_stub_bin.h"
 #include "settings/CSettings.h"
 #include "settings/CGameSettings.h"
 #include "settings/SettingsEnums.h"
@@ -18,23 +18,23 @@
 
 #define MEM2_HI      ((volatile u32 *)0x80003128)
 #define ARENA_END    0x935E0000
-#define ARENA_WIIBORA 0x935D0000
+#define ARENA_WIIRA 0x935D0000
 #define MSG_DONTWAIT_IOS 4    /* IOS's SO_MSG_NONBLOCK */
 #define STUB_STATE   80          /* the stub's variables, after its code */
 #define M_WBQ1       0x57425131
 #define M_WBR1       0x57425231
 
-bool Wiibora_ForGame(const struct discHdr *header)
+bool Wiira_ForGame(const struct discHdr *header)
 {
 	GameCFG *cfg = GameSettings.GetGameCFG(header->id);
-	short on = cfg->wiibora == INHERIT ? Settings.Wiibora : cfg->wiibora;
+	short on = cfg->retroachievements == INHERIT ? Settings.RetroAchievements : cfg->retroachievements;
 	short debugger = cfg->WiirdDebugger == INHERIT ? Settings.WiirdDebugger : cfg->WiirdDebugger;
 
-	return on && !debugger && header->tid == 0 && Wiibora_ValidIP(Settings.WiiboraPC) &&
+	return on && !debugger && header->tid == 0 && Wiira_ValidIP(Settings.RAServerIP) &&
 		(header->type == TYPE_GAME_WII_IMG || header->type == TYPE_GAME_WII_DISC);
 }
 
-bool Wiibora_ValidIP(const char *ip)
+bool Wiira_ValidIP(const char *ip)
 {
 	unsigned a, b, c, d;
 	char tail;
@@ -44,13 +44,13 @@ bool Wiibora_ValidIP(const char *ip)
 	return a > 0 && a < 224 && b < 256 && c < 256 && d > 0 && d < 255;
 }
 
-u32 Wiibora_StubCode(const char *ip, u8 *out, u32 max)
+u32 Wiira_StubCode(const char *ip, u8 *out, u32 max)
 {
 	unsigned a, b, c, d;
-	u32 body = wiibora_stub_bin_size + STUB_STATE, at = 0, i;
-	const u8 *src = wiibora_stub_bin;
+	u32 body = wiira_stub_bin_size + STUB_STATE, at = 0, i;
+	const u8 *src = wiira_stub_bin;
 
-	if (!Wiibora_ValidIP(ip) || sscanf(ip, "%u.%u.%u.%u", &a, &b, &c, &d) != 4)
+	if (!Wiira_ValidIP(ip) || sscanf(ip, "%u.%u.%u.%u", &a, &b, &c, &d) != 4)
 		return 0;
 	body = (body + 7) & ~7u;
 	if (8 + body > max)
@@ -61,18 +61,18 @@ u32 Wiibora_StubCode(const char *ip, u8 *out, u32 max)
 	out[4] = (u8)((body / 8) >> 24); out[5] = (u8)((body / 8) >> 16);
 	out[6] = (u8)((body / 8) >> 8); out[7] = (u8)(body / 8);
 	memset(out + 8, 0, body);
-	memcpy(out + 8, src, wiibora_stub_bin_size);
+	memcpy(out + 8, src, wiira_stub_bin_size);
 
 	/* "WBCF", the PC's address (network order), its port */
-	for (i = 0; i + 12 <= wiibora_stub_bin_size; i += 4)
+	for (i = 0; i + 12 <= wiira_stub_bin_size; i += 4)
 		if (memcmp(src + i, "WBCF", 4) == 0)
 			break;
-	if (i + 12 > wiibora_stub_bin_size)
+	if (i + 12 > wiira_stub_bin_size)
 		return 0;
 	at = 8 + i;
 	out[at + 4] = (u8)a; out[at + 5] = (u8)b; out[at + 6] = (u8)c; out[at + 7] = (u8)d;
 	out[at + 8] = 0; out[at + 9] = 0;
-	out[at + 10] = (u8)(WIIBORA_PORT >> 8); out[at + 11] = (u8)WIIBORA_PORT;
+	out[at + 10] = (u8)(WIIRA_PORT >> 8); out[at + 11] = (u8)WIIRA_PORT;
 	return 8 + body;
 }
 
@@ -96,20 +96,20 @@ static int LowerFixedEnd(u32 *code, u32 len)
 	for (u32 i = 0; i < len / 4; i++)
 		if ((code[i] & 0xFC1FFFFF) == (0x3C000000 | (ARENA_END >> 16)))
 		{
-			code[i] = (code[i] & 0xFFFF0000) | (ARENA_WIIBORA >> 16);
+			code[i] = (code[i] & 0xFFFF0000) | (ARENA_WIIRA >> 16);
 			n++;
 		}
 	return n;
 }
 
-void Wiibora_ReserveMemory(const u8 *gameid)
+void Wiira_ReserveMemory(const u8 *gameid)
 {
 	/* already lowered: a gameconfig.txt from an old SD card setup did it.
 	   The game's own end still has to be changed then: leaving that out
 	   is what froze Xenoblade. */
-	if (*MEM2_HI != ARENA_END && *MEM2_HI != ARENA_WIIBORA)
+	if (*MEM2_HI != ARENA_END && *MEM2_HI != ARENA_WIIRA)
 	{
-		gprintf("Wiibora: MEM2 arena ends at %08X, not %08X: left alone\n", *MEM2_HI, ARENA_END);
+		gprintf("wiira: MEM2 arena ends at %08X, not %08X: left alone\n", *MEM2_HI, ARENA_END);
 		return;
 	}
 	for (u32 i = 0; i < sizeof(FixedEnd) / sizeof(FixedEnd[0]); i++)
@@ -119,7 +119,7 @@ void Wiibora_ReserveMemory(const u8 *gameid)
 		int n = LowerFixedEnd((u32 *)FixedEnd[i].func, FixedEnd[i].len);
 		DCFlushRange((void *)FixedEnd[i].func, FixedEnd[i].len);
 		ICInvalidateRange((void *)FixedEnd[i].func, FixedEnd[i].len);
-		gprintf("Wiibora: %.4s has its own end of MEM2: %d instructions changed\n", (const char *)gameid, n);
+		gprintf("wiira: %.4s has its own end of MEM2: %d instructions changed\n", (const char *)gameid, n);
 		if (n == 0)
 		{
 			/* the stub finds no memory kept for it and does nothing: the game runs */
@@ -128,9 +128,9 @@ void Wiibora_ReserveMemory(const u8 *gameid)
 			return;
 		}
 	}
-	*MEM2_HI = ARENA_WIIBORA;
+	*MEM2_HI = ARENA_WIIRA;
 	DCFlushRange((void *)MEM2_HI, 4);
-	gprintf("Wiibora: MEM2 arena ends at %08X\n", ARENA_WIIBORA);
+	gprintf("wiira: MEM2 arena ends at %08X\n", ARENA_WIIRA);
 }
 
 static void put32(u8 *p, u32 v)
@@ -143,7 +143,7 @@ static u32 get32(const u8 *p)
 	return ((u32)p[0] << 24) | ((u32)p[1] << 16) | ((u32)p[2] << 8) | p[3];
 }
 
-char Wiibora_FindReport[160];
+char Wiira_FindReport[160];
 
 /* IOS takes an 8-byte address (length, family, port, address) and turns
    away the 16 of a sockaddr_in. libogc puts that right for bind and
@@ -173,7 +173,7 @@ static void ask(struct find *f, u32 addr)
 		memset(&to, 0, sizeof(to));
 		to.sin_len = IOS_ADDR_LEN;
 		to.sin_family = AF_INET;
-		to.sin_port = htons(WIIBORA_PORT);
+		to.sin_port = htons(WIIRA_PORT);
 		to.sin_addr.s_addr = addr;
 		r = net_sendto(f->sock, q, sizeof(q), 0, (struct sockaddr *)&to, IOS_ADDR_LEN);
 		if (r >= 0)
@@ -253,7 +253,7 @@ static int ask_net(struct find *f, u32 net, u32 mine)
 
 #define NET(a, b, c) (((u32)(a) << 24) | ((u32)(b) << 16) | ((u32)(c) << 8))
 
-int Wiibora_FindPC(char *ip, char *name, bool everywhere)
+int Wiira_FindPC(char *ip, char *name, bool everywhere)
 {
 	/* The PC need not be on the Wii's own network: behind a hotspot that
 	   routes (a Pico, a phone, a travel router) the Wii has an address
@@ -273,11 +273,11 @@ int Wiibora_FindPC(char *ip, char *name, bool everywhere)
 	unsigned count = 0, i, k;
 	int found = 0;
 
-	Wiibora_FindReport[0] = 0;
+	Wiira_FindReport[0] = 0;
 	mine = ntohl(net_gethostip());
 	if (mine == 0)
 	{
-		snprintf(Wiibora_FindReport, sizeof(Wiibora_FindReport), "the Wii has no address yet");
+		snprintf(Wiira_FindReport, sizeof(Wiira_FindReport), "the Wii has no address yet");
 		return 0;
 	}
 	memset(&f, 0, sizeof(f));
@@ -286,7 +286,7 @@ int Wiibora_FindPC(char *ip, char *name, bool everywhere)
 	f.sock = net_socket(AF_INET, SOCK_DGRAM, IPPROTO_IP);
 	if (f.sock < 0)
 	{
-		snprintf(Wiibora_FindReport, sizeof(Wiibora_FindReport), "no socket (%d)", (int)f.sock);
+		snprintf(Wiira_FindReport, sizeof(Wiira_FindReport), "no socket (%d)", (int)f.sock);
 		return 0;
 	}
 	memset(&me, 0, sizeof(me));
@@ -297,9 +297,9 @@ int Wiibora_FindPC(char *ip, char *name, bool everywhere)
 	net_fcntl(f.sock, F_SETFL, net_fcntl(f.sock, F_GETFL, 0) | MSG_DONTWAIT_IOS);   /* IOS's O_NONBLOCK is 4 too */
 
 	/* where it was last time, twice */
-	if (Wiibora_ValidIP(Settings.WiiboraPC))
+	if (Wiira_ValidIP(Settings.RAServerIP))
 	{
-		saved = ntohl(inet_addr(Settings.WiiboraPC));
+		saved = ntohl(inet_addr(Settings.RAServerIP));
 		for (i = 0; i < 2 && !found; i++)
 		{
 			ask(&f, htonl(saved));
@@ -334,35 +334,35 @@ int Wiibora_FindPC(char *ip, char *name, bool everywhere)
 	net_close(f.sock);
 	if (found)
 	{
-		gprintf("Wiibora: xerabora is at %s (%s)\n", ip, name);
+		gprintf("wiira: xerabora is at %s (%s)\n", ip, name);
 		return 1;
 	}
 	a.s_addr = htonl(mine);
-	snprintf(Wiibora_FindReport, sizeof(Wiibora_FindReport), "Wii at %s, saved PC %s; %d asked, %d not sent (%d), %d heard, read error %d",
-		inet_ntoa(a), saved ? Settings.WiiboraPC : "none", f.ok, f.bad, f.err, f.heard, f.rx_err);
-	gprintf("Wiibora: no answer from xerabora (%s)\n", Wiibora_FindReport);
+	snprintf(Wiira_FindReport, sizeof(Wiira_FindReport), "Wii at %s, saved PC %s; %d asked, %d not sent (%d), %d heard, read error %d",
+		inet_ntoa(a), saved ? Settings.RAServerIP : "none", f.ok, f.bad, f.err, f.heard, f.rx_err);
+	gprintf("wiira: no answer from xerabora (%s)\n", Wiira_FindReport);
 	return 0;
 }
 
 static volatile bool Ready = false;
 
-bool Wiibora_Ready(void)
+bool Wiira_Ready(void)
 {
-	return Ready || !Settings.WiiboraFind;
+	return Ready || !Settings.RAFindServer;
 }
 
-void Wiibora_NetworkUp(void)
+void Wiira_NetworkUp(void)
 {
 	static bool done = false;
 	char ip[16], name[36];
 
-	if (done || !Settings.Wiibora || !Settings.WiiboraFind)
+	if (done || !Settings.RetroAchievements || !Settings.RAFindServer)
 		return;
 	done = true;
-	if (Wiibora_FindPC(ip, name, false) && strcmp(ip, Settings.WiiboraPC) != 0)
+	if (Wiira_FindPC(ip, name, false) && strcmp(ip, Settings.RAServerIP) != 0)
 	{
-		strlcpy(Settings.WiiboraPC, ip, sizeof(Settings.WiiboraPC));
-		strlcpy(Settings.WiiboraPCName, name, sizeof(Settings.WiiboraPCName));
+		strlcpy(Settings.RAServerIP, ip, sizeof(Settings.RAServerIP));
+		strlcpy(Settings.RAServerName, name, sizeof(Settings.RAServerName));
 		Settings.Save();
 	}
 	Ready = true;

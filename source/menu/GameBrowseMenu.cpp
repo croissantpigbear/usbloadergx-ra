@@ -1,5 +1,5 @@
 #include <unistd.h>
-#include "wiibora/ratitles.h"
+#include "wiira/ratitles.h"
 #include "GameBrowseMenu.hpp"
 #include "banner/BannerAsync.h"
 #include "Controls/DeviceHandler.hpp"
