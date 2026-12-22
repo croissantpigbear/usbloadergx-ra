@@ -50,22 +50,53 @@ static bool IsWii(const struct discHdr *h)
 	return h && (h->type == TYPE_GAME_WII_IMG || h->type == TYPE_GAME_WII_DISC);
 }
 
-std::string RA_Title(const struct discHdr *header)
+static const RAGame *Find(const struct discHdr *header)
 {
-	std::string title = GameTitles.GetTitle(header);
-
 	if (!IsWii(header) || !Settings.Wiibora || Settings.WiiboraTitles == RATITLES_OFF)
-		return title;
+		return NULL;
 	std::map<std::string, RAGame>::const_iterator g = Games.find(std::string((const char *)header->id, 6));
-	if (g == Games.end() || g->second.total == 0)
-		return title;
+	return g == Games.end() || g->second.total == 0 ? NULL : &g->second;
+}
+
+std::string RA_Name(const struct discHdr *header)
+{
+	const RAGame *g = Find(header);
+
 	//! a title the user typed in stays
-	if (Settings.WiiboraTitles == RATITLES_ALL && !g->second.title.empty() &&
+	if (g && Settings.WiiboraTitles == RATITLES_ALL && !g->title.empty() &&
 		GameTitles.GetTitleType((const char *)header->id) != TITLETYPE_MANUAL_OVERRIDE)
-		title = g->second.title;
-	char progress[40];
-	snprintf(progress, sizeof(progress), "  (RA %u/%u)", (unsigned)g->second.got, (unsigned)g->second.total);
-	return title + progress;
+		return g->title;
+	return GameTitles.GetTitle(header);
+}
+
+std::string RA_Count(const struct discHdr *header)
+{
+	const RAGame *g = Find(header);
+	char count[40];
+
+	if (!g)
+		return "";
+	snprintf(count, sizeof(count), "RA %u/%u", (unsigned)g->got, (unsigned)g->total);
+	return count;
+}
+
+std::string RA_Title(const struct discHdr *header, u32 longest)
+{
+	std::string name = RA_Name(header), count = RA_Count(header);
+
+	if (count.empty())
+		return name;
+	count = "  (" + count + ")";
+	if (longest > count.size() + 8 && name.size() + count.size() > longest)
+	{
+		u32 keep = longest - count.size() - 3;
+		while (keep > 0 && ((u8)name[keep] & 0xC0) == 0x80)   // not in the middle of a letter (UTF-8)
+			keep--;
+		while (keep > 0 && name[keep - 1] == ' ')
+			keep--;
+		name = name.substr(0, keep) + "...";
+	}
+	return name + count;
 }
 
 static std::string FilePath()

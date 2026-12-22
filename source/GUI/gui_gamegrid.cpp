@@ -546,7 +546,7 @@ void GuiGameGrid::Update(GuiTrigger * t)
 						coverImg[ii] ->SetScale(VALUE4ROWS( rows, 1.0, 0.6, 0.26 ));
 						coverImg[ii] ->SetPosition(0, VALUE4ROWS( rows, 0, -50, -80 ));
 					}
-					titleTT[ii] ->SetText(RA_Title(gameList[gameIndex[ii]]).c_str());
+					titleTT[ii] ->SetText(RA_Title(gameList[gameIndex[ii]], 50).c_str());
 				}
 				else
 				{
@@ -634,7 +634,7 @@ void GuiGameGrid::Update(GuiTrigger * t)
 						coverImg[i] ->SetScale(VALUE4ROWS( rows, 1.0, 0.6, 0.26 ));
 						coverImg[i] ->SetPosition(0, VALUE4ROWS( rows, 0, -50, -80 ));
 					}
-					titleTT[i] ->SetText(RA_Title(gameList[gameIndex[i]]).c_str());
+					titleTT[i] ->SetText(RA_Title(gameList[gameIndex[i]], 50).c_str());
 				}
 				else
 				{
@@ -773,7 +773,7 @@ void GuiGameGrid::Reload(int Rows, int ListOffset)
 		// Tooltip
 		//------------------------
 		if (gameIndex[i] != -1)
-			titleTT[i] = new GuiTooltip(RA_Title(gameList[gameIndex[i]]).c_str(), thInt("255 - tooltip alpha"));
+			titleTT[i] = new GuiTooltip(RA_Title(gameList[gameIndex[i]], 50).c_str(), thInt("255 - tooltip alpha"));
 		else
 			titleTT[i] = new GuiTooltip(NULL, thInt("255 - tooltip alpha"));
 

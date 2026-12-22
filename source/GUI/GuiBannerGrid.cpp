@@ -223,7 +223,7 @@ void GuiBannerGrid::UpdateTooltips(void)
 		{
 			if(gridBtn[i]->GetState() == STATE_DISABLED)
 				gridBtn[i]->SetState(STATE_DEFAULT);
-			gridTT[i]->SetText(RA_Title(gameList[chIdx]).c_str());
+			gridTT[i]->SetText(RA_Title(gameList[chIdx], 50).c_str());
 			gridBtn[i]->SetToolTip(gridTT[i], 0, 30, ALIGN_CENTER, ALIGN_BOTTOM);
 
 			if(gridTT[i]->GetLeft() < 20)

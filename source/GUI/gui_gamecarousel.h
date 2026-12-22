@@ -36,6 +36,8 @@ class GuiGameCarousel : public GuiGameBrowser
 		std::vector<GuiImageAsync *> coverImg;
 
 		GuiText * gamename;
+		GuiText * racount;
+		void SetGameName(const struct discHdr *header);
 
 		GuiButton * btnRight;
 		GuiButton * btnLeft;

@@ -45,6 +45,9 @@ static GuiImageData *GameCarouselLoadCoverImage(void * Arg)
 {
 	return LoadCoverImage((struct discHdr *) Arg, true, false);
 }
+#define NAME_WIDTH 420       // of the screen's 640, for the title and the count together
+#define NAME_GAP 14
+
 /**
  * Constructor for the GuiGameCarousel class.
  */
@@ -105,7 +108,12 @@ GuiGameCarousel::GuiGameCarousel(int w, int h, const char *themePath, int offset
 	gamename->SetParent(this);
 	gamename->SetAlignment(ALIGN_CENTER, ALIGN_TOP);
 	gamename->SetPosition(0, 330);
-	gamename->SetMaxWidth(280, DOTTED);
+	gamename->SetMaxWidth(NAME_WIDTH, DOTTED);
+
+	racount = new GuiText((char *) NULL, 18, thColor("r=214 g=150 b=20 a=255 - carousel RetroAchievements count text color"));
+	racount->SetParent(this);
+	racount->SetAlignment(ALIGN_CENTER, ALIGN_TOP);
+	racount->SetPosition(0, 330);
 
 	gameIndex = new int[pagesize];
 	game.resize(pagesize);
@@ -132,6 +140,7 @@ GuiGameCarousel::~GuiGameCarousel()
 	delete trigPlus;
 	delete trigMinus;
 	delete gamename;
+	delete racount;
 
 	GuiImageAsync::ClearQueue();
 
@@ -273,6 +282,7 @@ void GuiGameCarousel::Draw()
 		game[i]->Draw();
 
 	gamename->Draw();
+	racount->Draw();
 
 	if (gameList.size() > 6)
 	{
@@ -325,9 +335,9 @@ void GuiGameCarousel::Update(GuiTrigger * t)
 		if (selectedItem >= 0)
 		{
 			game[selectedItem]->SetEffect(EFFECT_SCALE, 1, 130);
-			gamename->SetText(RA_Title(gameList[gameIndex[selectedItem]]).c_str());
+			SetGameName(gameList[gameIndex[selectedItem]]);
 		}
-		else gamename->SetText((char*) NULL);
+		else SetGameName(NULL);
 		if (selectedItem_old >= 0) game[selectedItem_old]->SetEffect(EFFECT_SCALE, -1, 100);
 	}
 	// navigation
@@ -458,3 +468,23 @@ void GuiGameCarousel::Update(GuiTrigger * t)
 	if (updateCB) updateCB(this);
 }
 
+/**
+ * The title and, beside it, how many achievements the player has: a title
+ * too long is cut, the count is not.
+ */
+void GuiGameCarousel::SetGameName(const struct discHdr *header)
+{
+	std::string count = header ? RA_Count(header) : "";
+
+	racount->SetText(count.empty() ? (const char *) NULL : count.c_str());
+	int countWidth = count.empty() ? 0 : racount->GetTextWidth() + NAME_GAP;
+
+	gamename->SetMaxWidth(NAME_WIDTH - countWidth, DOTTED);
+	gamename->SetText(header ? RA_Name(header).c_str() : (const char *) NULL);
+	int nameWidth = header ? gamename->GetTextWidth() : 0;
+	if (nameWidth > NAME_WIDTH - countWidth)
+		nameWidth = NAME_WIDTH - countWidth;
+
+	gamename->SetPosition(-countWidth / 2, 330);
+	racount->SetPosition((nameWidth + NAME_GAP) / 2, 330);
+}

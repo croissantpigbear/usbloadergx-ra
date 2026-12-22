@@ -30,6 +30,7 @@ class GuiGameList : public GuiGameBrowser, public sigslot::has_slots<>
 		GuiButton ** game;
 		GuiText ** gameTxt;
 		GuiText ** gameTxtOver;
+		GuiText ** raTxt;
 		GuiImage ** gameBg;
 		GuiImage ** newImg;
 

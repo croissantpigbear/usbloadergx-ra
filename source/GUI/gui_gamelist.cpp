@@ -66,6 +66,7 @@ GuiGameList::GuiGameList(int w, int h, int offset)
 	game = new GuiButton *[pagesize];
 	gameTxt = new GuiText *[pagesize];
 	gameTxtOver = new GuiText *[pagesize];
+	raTxt = new GuiText *[pagesize];
 	gameBg = new GuiImage *[pagesize];
 	newImg = new GuiImage *[pagesize];
 
@@ -81,6 +82,9 @@ GuiGameList::GuiGameList(int w, int h, int offset)
 		gameTxtOver[i]->SetPosition(24, 0);
 		gameTxtOver[i]->SetMaxWidth(maxTextWidth, SCROLL_HORIZONTAL);
 
+		raTxt[i] = new GuiText((char *) NULL, 18, thColor("r=190 g=125 b=0 a=255 - game browser list RetroAchievements count text color"));
+		raTxt[i]->SetAlignment(ALIGN_RIGHT, ALIGN_MIDDLE);
+
 		gameBg[i] = new GuiImage(bgGamesEntry);
 
 		newImg[i] = new GuiImage(newGames);
@@ -91,6 +95,8 @@ GuiGameList::GuiGameList(int w, int h, int offset)
 		game[i]->SetParent(this);
 		game[i]->SetLabel(gameTxt[i]);
 		game[i]->SetLabelOver(gameTxtOver[i]);
+		game[i]->SetLabel(raTxt[i], 1);
+		game[i]->SetLabelOver(raTxt[i], 1);
 		game[i]->SetIcon(newImg[i]);
 		game[i]->SetImageOver(gameBg[i]);
 		game[i]->SetPosition(5, GAMESELECTSIZE * i + 4);
@@ -119,6 +125,7 @@ GuiGameList::~GuiGameList()
 	{
 		delete gameTxt[i];
 		delete gameTxtOver[i];
+		delete raTxt[i];
 		delete gameBg[i];
 		delete game[i];
 		delete newImg[i];
@@ -126,6 +133,7 @@ GuiGameList::~GuiGameList()
 	delete[] game;
 	delete[] gameTxt;
 	delete[] gameTxtOver;
+	delete[] raTxt;
 	delete[] gameBg;
 }
 
@@ -221,26 +229,30 @@ void GuiGameList::UpdateListEntries()
 				game[i]->SetVisible(true);
 				game[i]->SetState(STATE_DEFAULT);
 			}
-			gameTxt[i]->SetText(RA_Title(gameList[next]).c_str());
+			gameTxt[i]->SetText(RA_Name(gameList[next]).c_str());
 			gameTxt[i]->SetPosition(24, 0);
-			gameTxtOver[i]->SetText(RA_Title(gameList[next]).c_str());
+			gameTxtOver[i]->SetText(RA_Name(gameList[next]).c_str());
 			gameTxtOver[i]->SetPosition(24, 0);
 
+			//! On the right: the "new" sign, then the achievements; the
+			//! title has what is left
+			int taken = 0;
 			if (Settings.marknewtitles)
 			{
 				bool isNew = NewTitles::Instance()->IsNew(gameList[next]->id);
-				if (isNew)
-				{
-					gameTxt[i]->SetMaxWidth(maxTextWidth - (newGames->GetWidth() + 1), DOTTED);
-					gameTxtOver[i]->SetMaxWidth(maxTextWidth - (newGames->GetWidth() + 1), SCROLL_HORIZONTAL);
-				}
-				else
-				{
-					gameTxt[i]->SetMaxWidth(maxTextWidth, DOTTED);
-					gameTxtOver[i]->SetMaxWidth(maxTextWidth, SCROLL_HORIZONTAL);
-				}
 				newImg[i]->SetVisible(isNew);
+				if (isNew)
+					taken = newGames->GetWidth() + 1;
 			}
+			std::string count = RA_Count(gameList[next]);
+			raTxt[i]->SetText(count.empty() ? (const char *) NULL : count.c_str());
+			if (!count.empty())
+			{
+				raTxt[i]->SetPosition(-(taken + 8), 0);
+				taken += raTxt[i]->GetTextWidth() + 16;
+			}
+			gameTxt[i]->SetMaxWidth(maxTextWidth - taken, DOTTED);
+			gameTxtOver[i]->SetMaxWidth(maxTextWidth - taken, SCROLL_HORIZONTAL);
 		}
 		else
 		{

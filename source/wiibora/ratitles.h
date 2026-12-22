@@ -12,9 +12,16 @@
 
 enum { RATITLES_OFF, RATITLES_PROGRESS, RATITLES_ALL, RATITLES_MAX };
 
-//! The title to show for a game: its own (GameTitles), or RetroAchievements',
-//! with "RA 12/150" after it when there is a set. For showing only.
-std::string RA_Title(const struct discHdr *header);
+//! The title to show for a game: its own (GameTitles), or RetroAchievements'.
+//! For showing only.
+std::string RA_Name(const struct discHdr *header);
+
+//! "RA 12/150", or "" when the game has no set
+std::string RA_Count(const struct discHdr *header);
+
+//! Both in one, "Title  (RA 12/150)". With longest (bytes) a title too long
+//! for it is cut, not the count.
+std::string RA_Title(const struct discHdr *header, u32 longest = 0);
 
 //! From the game list's loop, on the main thread. Asks the PC once the
 //! network is up, in a thread of its own. True when what is shown changed.
